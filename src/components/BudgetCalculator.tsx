@@ -83,12 +83,14 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ items, onIte
   const totalCost = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
   const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  const categories = ['Chief Guest', 'Contributors & Vendors', 'VIP Gifts', 'Custom'] as const;
+  const categories = ['Chief Guest', 'Contributors & Vendors', 'VIP Gifts', 'Event & Operations', 'Prizes & Awards', 'Custom'] as const;
 
   const categoryColors: Record<string, string> = {
     'Chief Guest': 'var(--bar-kips)',
     'Contributors & Vendors': 'var(--bar-peer)',
     'VIP Gifts': 'var(--accent-gold)',
+    'Event & Operations': 'var(--accent)',
+    'Prizes & Awards': 'var(--good)',
     'Custom': 'var(--bar-big)'
   };
 

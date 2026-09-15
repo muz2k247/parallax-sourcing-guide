@@ -24,11 +24,17 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme, onOpenSumm
           barColor: 'var(--bar-peer)',
           tag: 'Tier 2 Institutional'
         };
+      case 2:
+        return {
+          icon: <Award className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} />,
+          barColor: 'var(--accent-gold)',
+          tag: 'Tier 3 Speakers'
+        };
       default:
         return {
           icon: <UserCheck className="w-4 h-4" style={{ color: 'var(--bar-big)' }} />,
           barColor: 'var(--bar-big)',
-          tag: 'Tier 3 Delegates'
+          tag: 'Tier 4 Delegates'
         };
     }
   };
@@ -114,7 +120,7 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme, onOpenSumm
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {RECIPIENT_PLAN.map((plan, idx) => {
             const accent = getRecipientAccent(idx);
             return (

@@ -4,13 +4,14 @@ import { BudgetCalculator } from './components/BudgetCalculator';
 import { VendorsDirectory } from './components/VendorsDirectory';
 import { GeneralGuidance } from './components/GeneralGuidance';
 import { VerifiedSummaryModal } from './components/VerifiedSummaryModal';
+import { ParticipantsPanel } from './components/ParticipantsPanel';
 import { DEFAULT_CALCULATOR_ITEMS, CalculatorItem, UNIFIED_VENDORS } from './data';
-import { Calculator, Building2, CheckSquare, FileText, ArrowUp, Sparkles, Shield, BookmarkCheck } from 'lucide-react';
+import { Calculator, Building2, CheckSquare, FileText, ArrowUp, Sparkles, Users, TrendingUp } from 'lucide-react';
 
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [activeSection, setActiveSection] = useState('budget-calculator');
+  const [activeSection, setActiveSection] = useState('participants-panel');
   const [calculatorItems, setCalculatorItems] = useState<CalculatorItem[]>(DEFAULT_CALCULATOR_ITEMS);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
 
@@ -29,7 +30,7 @@ export default function App() {
       }
 
       // Check current visible section
-      const sectionIds = ['budget-calculator', 'vendors-directory', 'general-guidance'];
+      const sectionIds = ['participants-panel', 'budget-calculator', 'vendors-directory', 'general-guidance'];
       const scrollPos = window.scrollY + 200;
 
       for (let i = sectionIds.length - 1; i >= 0; i--) {
@@ -88,6 +89,28 @@ export default function App() {
 
               {/* Vertical list of navigation buttons */}
               <nav className="flex flex-col space-y-2 rule-t pt-4">
+                <a
+                  href="#participants-panel"
+                  onClick={() => setActiveSection('participants-panel')}
+                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                    activeSection === 'participants-panel' 
+                      ? 'shadow-xs border-[var(--accent)]' 
+                      : 'hover:bg-[var(--surface-raised)] border-[var(--rule)]'
+                  }`}
+                  style={{
+                    backgroundColor: activeSection === 'participants-panel' ? 'var(--accent-dim)' : 'var(--surface-subtle)',
+                    color: activeSection === 'participants-panel' ? 'var(--accent)' : 'var(--ink)'
+                  }}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Users className="w-4 h-4 flex-shrink-0" />
+                    <span>Participants & Sponsors</span>
+                  </div>
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border opacity-75" style={{ borderColor: 'var(--rule)' }}>
+                    New
+                  </span>
+                </a>
+
                 <a
                   href="#budget-calculator"
                   onClick={() => setActiveSection('budget-calculator')}
@@ -202,6 +225,9 @@ export default function App() {
               onToggleTheme={toggleTheme} 
               onOpenSummary={() => setIsSummaryOpen(true)} 
             />
+
+            {/* 0. Participants & Sponsorship Panel */}
+            <ParticipantsPanel />
 
             {/* 1. Interactive Budget Calculator with Editable Unit Prices */}
             <BudgetCalculator 

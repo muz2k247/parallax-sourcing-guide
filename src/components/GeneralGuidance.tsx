@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ORDERING_CHECKLIST } from '../data';
-import { CheckSquare, Square, ShieldCheck, Calendar } from 'lucide-react';
+import { ORDERING_CHECKLIST, SPONSORSHIP_INCOME, DEFAULT_CALCULATOR_ITEMS } from '../data';
+import { CheckSquare, Square, ShieldCheck, Calendar, TrendingUp, TrendingDown } from 'lucide-react';
 
 export const GeneralGuidance: React.FC = () => {
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -15,6 +15,12 @@ export const GeneralGuidance: React.FC = () => {
   const completedCount = Object.values(checkedItems).filter(Boolean).length;
   const totalCount = ORDERING_CHECKLIST.length;
   const progressPct = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+
+  const totalExpenses = DEFAULT_CALCULATOR_ITEMS.reduce(
+    (sum, item) => sum + item.unitPrice * item.quantity,
+    0
+  );
+  const netSurplus = SPONSORSHIP_INCOME.total - totalExpenses;
 
   return (
     <section id="general-guidance" className="py-7 scroll-mt-6">
@@ -43,6 +49,52 @@ export const GeneralGuidance: React.FC = () => {
         >
           <ShieldCheck className="w-4 h-4" style={{ color: completedCount === totalCount ? 'var(--good)' : 'var(--accent)' }} />
           <span>{completedCount} of {totalCount} Verified</span>
+        </div>
+      </div>
+
+      {/* Budget vs Income Summary Banner */}
+      <div
+        className="panel p-4 sm:p-5 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-4 border"
+        style={{ borderColor: 'var(--rule)' }}
+      >
+        <div className="space-y-1">
+          <span className="text-[10.5px] uppercase font-bold tracking-wider block opacity-70" style={{ color: 'var(--ink-soft)' }}>
+            Total Expenses
+          </span>
+          <div className="flex items-center gap-2">
+            <TrendingDown className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--bar-kips)' }} />
+            <span className="font-mono font-bold text-lg" style={{ color: 'var(--bar-kips)' }}>
+              PKR {totalExpenses.toLocaleString()}
+            </span>
+          </div>
+          <p className="text-[11px] opacity-75" style={{ color: 'var(--ink-soft)' }}>21 expense line items</p>
+        </div>
+
+        <div className="space-y-1 sm:border-x sm:px-4" style={{ borderColor: 'var(--rule)' }}>
+          <span className="text-[10.5px] uppercase font-bold tracking-wider block opacity-70" style={{ color: 'var(--ink-soft)' }}>
+            Projected Income
+          </span>
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 flex-shrink-0 text-[var(--good)]" />
+            <span className="font-mono font-bold text-lg" style={{ color: 'var(--good)' }}>
+              PKR {SPONSORSHIP_INCOME.total.toLocaleString()}
+            </span>
+          </div>
+          <p className="text-[11px] opacity-75" style={{ color: 'var(--ink-soft)' }}>7 sponsorship tiers</p>
+        </div>
+
+        <div className="space-y-1">
+          <span className="text-[10.5px] uppercase font-bold tracking-wider block opacity-70" style={{ color: 'var(--ink-soft)' }}>
+            Net Surplus
+          </span>
+          <div className="flex items-center gap-2">
+            <span className="font-mono font-bold text-lg" style={{ color: netSurplus >= 0 ? 'var(--good)' : 'var(--bar-kips)' }}>
+              {netSurplus >= 0 ? '+' : ''}PKR {netSurplus.toLocaleString()}
+            </span>
+          </div>
+          <p className="text-[11px] opacity-75" style={{ color: 'var(--ink-soft)' }}>
+            {netSurplus >= 0 ? 'Projected surplus' : 'Funding gap'}
+          </p>
         </div>
       </div>
 
@@ -101,7 +153,7 @@ export const GeneralGuidance: React.FC = () => {
           </p>
           <span className="font-mono text-[11px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--accent-gold)' }}>
             <Calendar className="w-3.5 h-3.5" />
-            <span>EVENT DATE: AUGUST 2026</span>
+            <span>PARALLAX 2026</span>
           </span>
         </div>
       </div>
