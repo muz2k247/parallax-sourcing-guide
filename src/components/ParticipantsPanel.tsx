@@ -160,7 +160,9 @@ export const ParticipantsPanel: React.FC = () => {
                       </span>
                     </div>
                     <div className="font-mono text-[10px] font-semibold mb-1.5" style={{ color: 'var(--ink-soft)' }}>
-                      Total: PKR {(tier.contribution * tier.count).toLocaleString()}
+                      {tier.projectedRate !== undefined
+                        ? <>Projected: {tier.count} × PKR {tier.projectedRate.toLocaleString()} = PKR {(tier.projectedRate * tier.count).toLocaleString()}</>
+                        : <>Total: PKR {(tier.contribution * tier.count).toLocaleString()}</>}
                     </div>
                     <ul className="space-y-0.5">
                       {tier.perks.slice(0, 3).map((perk) => (

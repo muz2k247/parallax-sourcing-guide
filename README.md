@@ -4,10 +4,10 @@ An executive procurement guide and interactive budget modeling tool built for th
 
 ## Features
 
-- **Participants & Sponsorship Structure**: Comprehensive accommodation tracking across 19 participant/guest cohorts, 7 sponsorship tiers with custom perks and standee allocations, and revenue projection modeling (PKR 769,000 projected sponsorship income).
+- **Participants & Sponsorship Structure**: Comprehensive accommodation tracking across 21 participant/guest cohorts, 6 sponsorship tiers with custom perks and standee allocations, and revenue projection modeling (PKR 489,000 projected sponsorship income: 4 Silver sponsors at a negotiated PKR 40,000, no Gold or Platinum assumed).
 - **Interactive Financial Modeling & Budget Calculator**: Direct unit rate editing, quantity adjustments, custom expense item creation, and live budget allocation visualization across 5 categories (Chief Guest, Contributors & Vendors, VIP Gifts, Event & Operations, and Prizes & Awards).
 - **Vetted Pakistani Suppliers Directory**: 10 verified commercial vendors with catalog offerings, active URLs, price benchmarks, logistics SLAs, Minimum Order Quantities (MOQ), and operational caveats.
-- **Recipient Gifting Protocol**: Structured 4-tier gifting framework tailored for dignitaries, institutional partners, and delegates.
+- **Recipient Gifting Protocol**: Structured 5-tier gifting framework tailored for dignitaries, institutional partners, and delegates.
 - **Ordering & Verification Checklist**: 9-point quality control protocol covering artwork proofing, vendor WhatsApp verification for high-spend line items, standee frame sizes, and delivery buffers.
 - **Verified Executive Summary Modal**: Formatted plain-text and structured summary ready for one-click clipboard copying and executive circulation.
 - **Executive Dark/Light Themes**: Refined high-contrast typographic hierarchy using Plus Jakarta Sans, Newsreader serif, and JetBrains Mono tabular numerals.

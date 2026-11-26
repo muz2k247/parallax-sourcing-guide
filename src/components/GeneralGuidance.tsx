@@ -67,7 +67,7 @@ export const GeneralGuidance: React.FC = () => {
               PKR {totalExpenses.toLocaleString()}
             </span>
           </div>
-          <p className="text-[11px] opacity-75" style={{ color: 'var(--ink-soft)' }}>21 expense line items</p>
+          <p className="text-[11px] opacity-75" style={{ color: 'var(--ink-soft)' }}>{DEFAULT_CALCULATOR_ITEMS.length} expense line items</p>
         </div>
 
         <div className="space-y-1 sm:border-x sm:px-4" style={{ borderColor: 'var(--rule)' }}>
@@ -80,7 +80,7 @@ export const GeneralGuidance: React.FC = () => {
               PKR {SPONSORSHIP_INCOME.total.toLocaleString()}
             </span>
           </div>
-          <p className="text-[11px] opacity-75" style={{ color: 'var(--ink-soft)' }}>7 sponsorship tiers</p>
+          <p className="text-[11px] opacity-75" style={{ color: 'var(--ink-soft)' }}>6 sponsorship tiers</p>
         </div>
 
         <div className="space-y-1">
@@ -120,8 +120,8 @@ export const GeneralGuidance: React.FC = () => {
                 onClick={() => toggleCheck(item.id)}
                 className="flex items-start gap-3 p-3.5 rounded-xl cursor-pointer transition-all select-none border hover:border-[var(--accent)]"
                 style={{ 
-                  backgroundColor: isChecked ? 'var(--surface-subtle)' : 'var(--surface-raised)',
-                  borderColor: isChecked ? 'var(--rule)' : 'var(--rule-light)'
+                  backgroundColor: isChecked ? 'var(--surface-subtle)' : item.highlight ? 'var(--accent-gold-dim)' : 'var(--surface-raised)',
+                  borderColor: isChecked ? 'var(--rule)' : item.highlight ? 'var(--accent-gold)' : 'var(--rule-light)'
                 }}
               >
                 <button
@@ -139,6 +139,11 @@ export const GeneralGuidance: React.FC = () => {
                   className={`text-xs sm:text-[13px] leading-relaxed ${isChecked ? 'line-through opacity-60' : 'opacity-90'}`}
                   style={{ color: 'var(--ink)' }}
                 >
+                  {item.highlight && (
+                    <strong className="block text-[10.5px] uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
+                      ⚠ Take note
+                    </strong>
+                  )}
                   {item.text}
                 </span>
               </li>

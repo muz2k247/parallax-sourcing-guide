@@ -248,6 +248,11 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ items, onIte
                               {item.note}
                             </p>
                           )}
+                          {item.flag && (
+                            <p className="text-[11.5px] mt-1.5 px-2 py-1 rounded-md border font-semibold leading-relaxed" style={{ backgroundColor: 'var(--accent-gold-dim)', borderColor: 'var(--accent-gold)', color: 'var(--accent-gold)' }}>
+                              ⚠ {item.flag}
+                            </p>
+                          )}
                         </div>
 
                         {/* Controls: Editable Price + Quantity Stepper + Item Total */}

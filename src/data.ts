@@ -45,11 +45,13 @@ export interface CalculatorItem {
   unitPrice: number;
   quantity: number;
   note?: string;
+  flag?: string;             // highlighted reminder shown on the item
 }
 
 export interface SponsorTier {
   tier: string;
-  contribution: number;
+  contribution: number;      // listed package price
+  projectedRate?: number;    // rate assumed in the income projection, if it differs from the listed price
   color: string;
   count: number;
   perks: string[];
@@ -67,23 +69,25 @@ export interface ParticipantGroup {
 export const PARTICIPANT_GROUPS: ParticipantGroup[] = [
   { group: 'Chief Guest', count: '1', category: 'Guests' },
   { group: 'VIPs', count: '15', category: 'Guests' },
-  { group: 'Guest Speakers / Judges', count: '6', category: 'Guests' },
-  { group: 'Bootcamp Mentors', count: '3–5', category: 'Guests' },
-  { group: 'Startups', count: '7', category: 'Stalls' },
+  { group: 'Judges & Guest Speakers (dual role)', count: '3', category: 'Guests' },
+  { group: 'Bootcamp Mentors', count: '5', category: 'Guests' },
   { group: 'Student Stalls', count: '7', category: 'Stalls' },
   { group: 'Vendors', count: '8', category: 'Stalls' },
-  { group: 'Silver Sponsors', count: '5', category: 'Sponsors' },
-  { group: 'Gold Sponsor', count: '1', category: 'Sponsors' },
-  { group: 'Platinum Sponsor', count: '1', category: 'Sponsors' },
-  { group: 'Collaborators (incl. Debating Society)', count: '2+', category: 'Collaborators' },
+  { group: 'Silver Sponsors', count: '4', category: 'Sponsors' },
+  { group: 'Hack The Box Pakistan Team', count: '2', category: 'Collaborators' },
+  { group: 'Media Partners', count: '5', category: 'Collaborators' },
+  { group: 'Community Partners', count: '5', category: 'Collaborators' },
+  { group: 'Collaborators (incl. Debating Society)', count: '2', category: 'Collaborators' },
+  { group: 'Best / Lead Ambassador', count: '1', category: 'Winners' },
   { group: 'Bootcamp Student Winners', count: '3', category: 'Winners' },
   { group: 'Discussion Module Winners', count: '3', category: 'Winners' },
   { group: 'Hack the Box Winner', count: '1 team', category: 'Winners' },
-  { group: 'Treasure Hunt Winning Team', count: '1 team', category: 'Winners' },
+  { group: 'Cypher Hunt Winning Team', count: '1 team', category: 'Winners' },
   { group: 'Mini Games Participants / Winners', count: 'Variable', category: 'Winners' },
   { group: 'Bootcamp Management Members', count: '6', category: 'Management' },
-  { group: 'Facility Members', count: '10', category: 'Management' },
-  { group: 'Management Members', count: '60', category: 'Management' },
+  { group: 'Faculty Members (patrons, advisors, facilitators)', count: '20', category: 'Management' },
+  { group: 'Key Contributors (cabinet, heads, leads)', count: '40', category: 'Management' },
+  { group: 'Society Co-Leads', count: '40', category: 'Management' },
 ];
 
 // ────────────────────────────────────────────────────────────
@@ -96,13 +100,6 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     count: 15,
     color: 'var(--bar-peer)',
     perks: ['VIP access pass', 'Name in event program', 'Social media mention']
-  },
-  {
-    tier: 'Startup',
-    contribution: 10000,
-    count: 7,
-    color: 'var(--accent)',
-    perks: ['Stall at event', 'Logo on flexes', 'Social media feature', 'Certificate of participation']
   },
   {
     tier: 'Student Stall',
@@ -120,22 +117,23 @@ export const SPONSOR_TIERS: SponsorTier[] = [
   },
   {
     tier: 'Silver',
-    contribution: 45000,
-    count: 5,
+    contribution: 60000,
+    projectedRate: 40000,
+    count: 4,
     color: '#9CA3AF',
     perks: ['Logo on main flex', 'Standee at venue', 'Social media campaign', 'Certificate', 'VIP seating']
   },
   {
     tier: 'Gold',
-    contribution: 60000,
-    count: 1,
+    contribution: 130000,
+    count: 0,
     color: '#F59E0B',
     perks: ['Premium logo placement', 'Dedicated standee', 'Stage mention', 'Social media campaign', 'VIP seating', 'Shield of appreciation']
   },
   {
     tier: 'Platinum',
-    contribution: 85000,
-    count: 1,
+    contribution: 170000,
+    count: 0,
     color: '#E5E7EB',
     perks: ['Title sponsor branding on all material', 'Premium standee', 'Stage presence slot', 'Full social media campaign', 'Dedicated seating section', 'Premium shield', 'Brochure back cover']
   }
@@ -144,30 +142,33 @@ export const SPONSOR_TIERS: SponsorTier[] = [
 // Projected sponsorship income breakdown
 export const SPONSORSHIP_INCOME = {
   vips:         { label: 'VIPs (15 × 5k)',           amount: 75000  },
-  startups:     { label: 'Startups (7 × 10k)',        amount: 70000  },
   studentStalls:{ label: 'Student Stalls (7 × 2k)',   amount: 14000  },
   vendors:      { label: 'Vendors (8 × 30k)',         amount: 240000 },
-  silver:       { label: 'Silver Sponsors (5 × 45k)', amount: 225000 },
-  gold:         { label: 'Gold Sponsor (1 × 60k)',    amount: 60000  },
-  platinum:     { label: 'Platinum Sponsor (1 × 85k)',amount: 85000  },
-  total: 769000
+  silver:       { label: 'Silver Sponsors (4 × 40k)', amount: 160000 },
+  // Gold (130k) and Platinum (170k) are not assumed in this projection.
+  total: 489000
 };
 
 export const RECIPIENT_PLAN: RecipientPlan[] = [
   {
     group: 'Chief Guest',
-    items: 'Premium Shield (Rs. 5,000) + Fresh Flower Bouquet (Rs. 2,000)',
+    items: 'Premium Crystal Shield (Rs. 4,000) + Fresh Flower Bouquet (Rs. 2,000)',
     rationale: 'Top dignitary acknowledgment pairing a permanent keepsake with ceremonial flowers.'
   },
   {
-    group: 'Contributors, Sponsors & Judges',
-    items: 'Standard Honor Shield (Rs. 3,000 each) — 46 shields total',
-    rationale: 'Official institutional appreciation for partners, sponsors, collaborators, Hack the Box team (×2), and judges (×3).'
+    group: 'Judges, Partners, Faculty & Society',
+    items: 'Regular Shield (Rs. 2,500 each) — 87 shields total',
+    rationale: 'Judges & speakers (3), HTB team (2), bootcamp mentors (5), ambassador (1), sponsors (4), media partners (5), community partners (5), collaborators (2), faculty (20), key contributors (40).'
   },
   {
-    group: 'Guest Speakers / Judges',
-    items: 'Premium Speaker Shield (Rs. 5,000 each) — 6 shields',
-    rationale: '6 guest speakers & judges each receive a premium shield and certificate.'
+    group: 'Best / Lead Ambassador',
+    items: 'Regular Shield (counted above) + Rs. 10,000 cash prize',
+    rationale: 'Recognises the top ambassador with a shield and a cash reward.'
+  },
+  {
+    group: 'Winners, Coordinators & Co-Leads',
+    items: 'Certificates (Rs. 250 each) — 65 total',
+    rationale: 'Competitions & bootcamp (25): tech competitions 4, Cypher Hunt 5, Arcane 4, bootcamp coordinators 6, bootcamp winners 6. Society co-leads (40).'
   },
   {
     group: 'VIPs & Remaining Delegates',
@@ -182,10 +183,10 @@ export const DEFAULT_CALCULATOR_ITEMS: CalculatorItem[] = [
     id: 'chief-shield',
     label: 'Chief Guest Shield (Premium)',
     category: 'Chief Guest',
-    avgPrice: 5000,
-    unitPrice: 5000,
+    avgPrice: 4000,
+    unitPrice: 4000,
     quantity: 1,
-    note: 'Premium shield for the Chief Guest'
+    note: 'Premium crystal shield for the Chief Guest'
   },
   {
     id: 'chief-flowers',
@@ -200,39 +201,21 @@ export const DEFAULT_CALCULATOR_ITEMS: CalculatorItem[] = [
   // ── Contributors & Vendors ──
   {
     id: 'std-shield',
-    label: 'Normal Shields',
+    label: 'Regular Shields',
     category: 'Contributors & Vendors',
-    avgPrice: 3000,
-    unitPrice: 3000,
-    quantity: 46,
-    note: '2 for Hack the Box team, 2 for collaborators, 3 for judges, rest for sponsors/contributors'
-  },
-  {
-    id: 'guest-speaker-shields',
-    label: 'Guest Speaker / Judge Shields (Premium)',
-    category: 'Contributors & Vendors',
-    avgPrice: 5000,
-    unitPrice: 5000,
-    quantity: 6,
-    note: '6 guest speakers & judges @ Rs. 5,000 each = Rs. 30,000'
-  },
-  {
-    id: 'startup-winner-shield',
-    label: 'Startup Winner Shield',
-    category: 'Contributors & Vendors',
-    avgPrice: 3000,
-    unitPrice: 3000,
-    quantity: 1,
-    note: 'Special shield for startup competition winner'
+    avgPrice: 2500,
+    unitPrice: 2500,
+    quantity: 87,
+    note: 'Judges & speakers 3, HTB team 2, bootcamp mentors 5, ambassador 1, sponsors 4, media partners 5, community partners 5, collaborators 2, faculty 20, key contributors 40'
   },
   {
     id: 'certificates',
     label: 'Event Certificates',
     category: 'Contributors & Vendors',
-    avgPrice: 500,
-    unitPrice: 500,
-    quantity: 13,
-    note: '13 certificates @ Rs. 500 each — bootcamp mentors, winners, management members'
+    avgPrice: 250,
+    unitPrice: 250,
+    quantity: 65,
+    note: 'Tech competitions 4, Cypher Hunt 5, Arcane 4, bootcamp coordinators 6, bootcamp winners 6, society co-leads 40'
   },
 
   // ── VIP Gifts ──
@@ -251,19 +234,20 @@ export const DEFAULT_CALCULATOR_ITEMS: CalculatorItem[] = [
     id: 'flexes-standees',
     label: 'Flexes & Standees Printing',
     category: 'Event & Operations',
-    avgPrice: 31407,
-    unitPrice: 31407,
+    avgPrice: 26858,
+    unitPrice: 26858,
     quantity: 1,
-    note: 'IBM Wall (20×30ft), Chemical Seminar Hall (18×5ft), Transport Hall (16×7ft), 25 standees @ Rs. 29/sq ft'
+    note: 'IBM Wall (20×30ft), Chemical Seminar Hall (18×5ft), Transport Hall (16×7ft), wall flexes @ Rs. 29/sq ft, 18 standee flexes (2.5×5ft) @ Rs. 200 each'
   },
   {
     id: 'standee-frames',
-    label: 'Standee Frames (25 frames)',
+    label: 'Standee Frames (18 frames)',
     category: 'Event & Operations',
-    avgPrice: 33720,
-    unitPrice: 33720,
+    avgPrice: 10260,
+    unitPrice: 10260,
     quantity: 1,
-    note: '7 startup frames 2×4ft @ Rs. 960 + 18 frames 2.5×5ft @ Rs. 1,500'
+    note: '18 frames 2.5×5ft @ Rs. 570',
+    flag: 'Includes 1 Platinum sponsor standee (planned). No Platinum sponsor is in the income projection yet.'
   },
   {
     id: 'stall-essentials',
@@ -322,13 +306,13 @@ export const DEFAULT_CALCULATOR_ITEMS: CalculatorItem[] = [
 
   // ── Prizes & Awards ──
   {
-    id: 'treasure-hunt',
-    label: 'Treasure Hunt Prize',
+    id: 'cypher-hunt',
+    label: 'Cypher Hunt Prize',
     category: 'Prizes & Awards',
     avgPrice: 14000,
     unitPrice: 14000,
     quantity: 1,
-    note: 'Prize for Treasure Hunt winning team'
+    note: 'Prize for Cypher Hunt winning team'
   },
   {
     id: 'arcane-winner',
@@ -340,22 +324,13 @@ export const DEFAULT_CALCULATOR_ITEMS: CalculatorItem[] = [
     note: 'Grand prize for Arcane competition winner'
   },
   {
-    id: 'startup-winner-prize',
-    label: 'Startup Winner Prize',
+    id: 'ambassador-prize',
+    label: 'Best Ambassador Cash Prize',
     category: 'Prizes & Awards',
-    avgPrice: 22000,
-    unitPrice: 22000,
+    avgPrice: 10000,
+    unitPrice: 10000,
     quantity: 1,
-    note: '1st place startup competition cash prize'
-  },
-  {
-    id: 'startup-runnerup-prize',
-    label: 'Startup Runner-up Prize',
-    category: 'Prizes & Awards',
-    avgPrice: 12000,
-    unitPrice: 12000,
-    quantity: 1,
-    note: 'Runner-up startup competition cash prize'
+    note: 'Cash prize for the Best / Lead Ambassador (shield counted under Regular Shields)'
   },
   {
     id: 'mini-games',
@@ -381,10 +356,10 @@ export const BUDGET_TABLE: BudgetRow[] = [
   {
     id: 'budget-shield-cg',
     item: 'Chief Guest Shield (Premium)',
-    verifiedRange: 'PKR 5,000',
-    workingBudget: 'PKR 5,000',
+    verifiedRange: 'PKR 4,000',
+    workingBudget: 'PKR 4,000',
     targetGroup: 'Chief Guest',
-    avgPrice: 5000
+    avgPrice: 4000
   },
   {
     id: 'budget-flowers',
@@ -396,27 +371,27 @@ export const BUDGET_TABLE: BudgetRow[] = [
   },
   {
     id: 'budget-shield-std',
-    item: 'Normal Shields (×46)',
-    verifiedRange: 'PKR 3,000 / shield',
-    workingBudget: 'PKR 135,000',
-    targetGroup: 'Contributors & Vendors',
-    avgPrice: 3000
+    item: 'Regular Shields (×87)',
+    verifiedRange: 'PKR 2,500 / shield',
+    workingBudget: 'PKR 217,500',
+    targetGroup: 'Judges, Partners, Faculty & Society',
+    avgPrice: 2500
   },
   {
-    id: 'budget-shield-speaker',
-    item: 'Guest Speaker Shields (×6)',
-    verifiedRange: 'PKR 5,000 / shield',
-    workingBudget: 'PKR 30,000',
-    targetGroup: 'Guest Speakers / Judges',
-    avgPrice: 5000
+    id: 'budget-ambassador',
+    item: 'Best Ambassador Cash Prize',
+    verifiedRange: 'PKR 10,000',
+    workingBudget: 'PKR 10,000',
+    targetGroup: 'Ambassador',
+    avgPrice: 10000
   },
   {
     id: 'budget-cert',
-    item: 'Certificates (×13)',
-    verifiedRange: 'PKR 500 / cert',
-    workingBudget: 'PKR 6,500',
-    targetGroup: 'Bootcamp & Winners',
-    avgPrice: 500
+    item: 'Certificates (×65)',
+    verifiedRange: 'PKR 250 / cert',
+    workingBudget: 'PKR 16,250',
+    targetGroup: 'Winners, Coordinators & Co-Leads',
+    avgPrice: 250
   },
   {
     id: 'budget-pen',
@@ -429,18 +404,18 @@ export const BUDGET_TABLE: BudgetRow[] = [
   {
     id: 'budget-flex',
     item: 'Flexes & Standees Printing',
-    verifiedRange: 'PKR 29 / sq ft',
-    workingBudget: 'PKR 31,407',
+    verifiedRange: 'PKR 29 / sq ft (walls); PKR 200 / standee flex',
+    workingBudget: 'PKR 26,858',
     targetGroup: 'Event Setup',
-    avgPrice: 31407
+    avgPrice: 26858
   },
   {
     id: 'budget-frames',
-    item: 'Standee Frames (×25)',
-    verifiedRange: 'Rs. 960–1,500 / frame',
-    workingBudget: 'PKR 33,720',
+    item: 'Standee Frames (×18)',
+    verifiedRange: 'Rs. 570 / frame',
+    workingBudget: 'PKR 10,260',
     targetGroup: 'Event Setup',
-    avgPrice: 33720
+    avgPrice: 10260
   },
   {
     id: 'budget-stalls',
@@ -868,14 +843,19 @@ export const UNIFIED_VENDORS: UnifiedVendor[] = [
   }
 ];
 
-export const ORDERING_CHECKLIST = [
+export const ORDERING_CHECKLIST: { id: string; text: string; highlight?: boolean }[] = [
+  {
+    id: 'check-platinum-standee',
+    highlight: true,
+    text: 'Platinum Sponsor Standee: 1 standee (2.5×5ft) is planned and budgeted, Rs. 770 (Rs. 570 standee + Rs. 200 flex). No Platinum sponsor is in the income projection yet, so check Platinum status before sending this standee to print.'
+  },
   {
     id: 'check-top-vendors',
     text: 'Priority Spend Verification: Perform a direct WhatsApp or phone confirmation with the largest line item suppliers (Samad Brothers for shields and CorporateGifting.pk for bulk awards) to lock in exact production turnaround and current material rates.'
   },
   {
     id: 'check-shield-count',
-    text: 'Shield Count Verification: Confirm exact shield recipient list — 46 normal shields (Rs. 3,000 each = Rs. 135,000), 6 guest speaker shields (Rs. 5,000 each = Rs. 30,000), 1 chief guest shield (Rs. 5,000), and 1 startup winner shield (Rs. 3,000) = 54 shields total.'
+    text: 'Shield Count Verification: Confirm exact shield recipient list — 1 Chief Guest premium crystal shield (Rs. 4,000) + 87 regular shields (Rs. 2,500 each = Rs. 217,500) = 88 shields, Rs. 221,500. Plus Rs. 10,000 ambassador cash prize. Certificates: 65 @ Rs. 250 = Rs. 16,250.'
   },
   {
     id: 'check-moq-lanyards',
@@ -887,7 +867,7 @@ export const ORDERING_CHECKLIST = [
   },
   {
     id: 'check-flex-dimensions',
-    text: 'Flex & Standee Dimensions: Confirm final artwork sizes — IBM Wall (20×30ft), Chemical Seminar Hall (18×5ft), Transport Hall (16×7ft). 25 standees: 7 startup (2×4ft frames @ Rs. 960), 8 vendor (2.5×5ft), 1 Platinum (2.5×5ft), 1 all-sponsors (2.5×5ft), 8 event (2.5×5ft).'
+    text: 'Flex & Standee Dimensions: Confirm final artwork sizes — IBM Wall (20×30ft), Chemical Seminar Hall (18×5ft), Transport Hall (16×7ft). 18 standees: 8 vendor (2.5×5ft; all 2.5×5ft standees are Rs. 570 + Rs. 200 flex), 1 Platinum (2.5×5ft — see the highlighted Platinum standee item), 1 all-sponsors (2.5×5ft), 8 event (2.5×5ft).'
   },
   {
     id: 'check-proof',
@@ -903,7 +883,7 @@ export const ORDERING_CHECKLIST = [
   },
   {
     id: 'check-sponsorship',
-    text: 'Sponsorship Income Tracking: Total projected sponsorship income = PKR 769,000 (Silver 5×45k=225k + Gold 1×60k + Platinum 1×85k + Vendors 8×30k=240k + Startups 7×10k=70k + Student Stalls 7×2k=14k + VIPs 15×5k=75k). Total 21-item expense budget = PKR 532,827 (leaving a projected net surplus of +PKR 236,173).'
+    text: 'Sponsorship Income Tracking: Total projected sponsorship income = PKR 489,000 (Silver 4×40k=160k + Vendors 8×30k=240k + Student Stalls 7×2k=14k + VIPs 15×5k=75k; no Gold or Platinum assumed). Total 18-item expense budget = PKR 536,068 (a projected funding gap of −PKR 47,068). One Gold sponsor (130k) or a Platinum (170k) would close it.'
   }
 ];
 
