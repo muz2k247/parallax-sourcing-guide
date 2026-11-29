@@ -1,0 +1,273 @@
+{
+  "sponsorshipGoal": {
+    "minimum": 200000,
+    "ideal": 300000
+  },
+  "income": [
+    {
+      "id": "platinum",
+      "label": "Platinum",
+      "group": "sponsor",
+      "price": 80000,
+      "quantity": 0
+    },
+    {
+      "id": "gold",
+      "label": "Gold",
+      "group": "sponsor",
+      "price": 60000,
+      "quantity": 1
+    },
+    {
+      "id": "silver",
+      "label": "Silver",
+      "group": "sponsor",
+      "price": 45000,
+      "quantity": 4
+    },
+    {
+      "id": "vendor",
+      "label": "Vendor stalls",
+      "group": "stall",
+      "price": 15000,
+      "quantity": 7,
+      "note": "Vendors pay 15,000 to 30,000; counted at the lowest",
+      "stallDays": 2
+    },
+    {
+      "id": "vip",
+      "label": "VIPs",
+      "group": "stall",
+      "price": 3000,
+      "quantity": 15
+    },
+    {
+      "id": "student-uet-1",
+      "label": "Students: UET, 1 day",
+      "group": "stall",
+      "price": 1500,
+      "quantity": 11,
+      "stallDays": 1
+    },
+    {
+      "id": "student-uet-2",
+      "label": "Students: UET, 2 days",
+      "group": "stall",
+      "price": 2500,
+      "quantity": 2,
+      "stallDays": 2
+    },
+    {
+      "id": "student-out-1",
+      "label": "Students: outside, 1 day",
+      "group": "stall",
+      "price": 2000,
+      "quantity": 3,
+      "stallDays": 1
+    },
+    {
+      "id": "student-out-2",
+      "label": "Students: outside, 2 days",
+      "group": "stall",
+      "price": 3000,
+      "quantity": 0,
+      "stallDays": 2
+    },
+    {
+      "id": "reg-arcane",
+      "label": "Arcane",
+      "group": "registration",
+      "price": 500,
+      "quantity": 15,
+      "note": "Per person"
+    },
+    {
+      "id": "reg-cypher",
+      "label": "Cypher Hunt",
+      "group": "registration",
+      "price": 350,
+      "quantity": 10,
+      "note": "Per person"
+    },
+    {
+      "id": "reg-tech",
+      "label": "CTF + Hackathon",
+      "group": "registration",
+      "price": 333,
+      "quantity": 40,
+      "note": "CTF 450; Hackathon 400 solo, 750 duo, 1,000 trio. Counted at the lowest per-person fee"
+    }
+  ],
+  "items": [
+    {
+      "id": "chief-shield",
+      "label": "Chief Guest Shield",
+      "category": "Chief Guest",
+      "unitPrice": 3000,
+      "quantity": 1,
+      "note": "Same shield price as all other guests for now"
+    },
+    {
+      "id": "chief-flowers",
+      "label": "Fresh Flower Bouquet",
+      "category": "Chief Guest",
+      "unitPrice": 2000,
+      "quantity": 1,
+      "note": "For the Chief Guest's stage welcome. Estimated at Rs. 1,500 to 2,000; planned at Rs. 2,000"
+    },
+    {
+      "id": "std-shield",
+      "label": "Shields for Guests & Contributors",
+      "category": "Contributors & Vendors",
+      "unitPrice": 3000,
+      "quantity": 89,
+      "note": "Judges & speakers 3, HTB team 2, bootcamp mentors 5, ambassador 1, sponsors 5, media partners 5, community partners 5, collaborators 2, faculty 20, key contributors 41 (20 leads, 13 core body, 6 BoGs, 2 spare)"
+    },
+    {
+      "id": "certificates",
+      "label": "Event Certificates",
+      "category": "Contributors & Vendors",
+      "unitPrice": 220,
+      "quantity": 75,
+      "note": "Tech competitions 4 (CTF solo 1, Hackathon team of up to 3), Cypher Hunt 5, Arcane 4, bootcamp coordinators 6, bootcamp winners 6, society co-leads 35 (47 group members less 14 core body / BoGs = 33, plus 2 spare), community partners 10, volunteers 5"
+    },
+    {
+      "id": "custom-pens",
+      "label": "VIP Gift Bundles",
+      "category": "VIP Gifts",
+      "unitPrice": 2000,
+      "quantity": 15,
+      "note": "One bundle per VIP (15): custom pen, a book or similar item, and a gift box with custom packaging. Rs. 2,000 covers the whole bundle"
+    },
+    {
+      "id": "flexes-standees",
+      "label": "Hall Flexes Printing",
+      "category": "Event & Operations",
+      "unitPrice": 0,
+      "quantity": 1,
+      "note": "IBM Wall (20×30ft) and Chemical Seminar Hall (18×5ft) flexes (ECS will provide these). No separate Transport Hall flex",
+      "intentionalZero": true
+    },
+    {
+      "id": "standee-frames",
+      "label": "Standee Frames",
+      "category": "Event & Operations",
+      "unitPrice": 560,
+      "quantity": 21,
+      "note": "Frames only. 21 = 7 vendor, 1 Platinum, 1 Gold, 4 Silver, 8 promotional",
+      "flag": "Includes 1 Platinum sponsor standee. No Platinum sponsor is confirmed yet."
+    },
+    {
+      "id": "standee-flex-printing",
+      "label": "Standee Flex Printing",
+      "category": "Event & Operations",
+      "unitPrice": 200,
+      "quantity": 21,
+      "note": "One printed flex per frame. 21 = 7 vendor, 1 Platinum, 1 Gold, 4 Silver, 8 promotional. Budgeted in case ECS does not print them (ECS may or may not). Rs. 200 is from an earlier plan; confirm with the printer"
+    },
+    {
+      "id": "stall-essentials",
+      "label": "Stall Essentials (per stall-day)",
+      "category": "Event & Operations",
+      "unitPrice": 690,
+      "quantity": 32,
+      "note": "One stall for one day: table and cloth Rs. 450 + chairs Rs. 240. 32 stall-days = 7 vendors × 2 days, plus student stalls: 11 × 1 day, 2 × 2 days, 3 × 1 day"
+    },
+    {
+      "id": "refreshments",
+      "label": "Refreshments (per person)",
+      "category": "Event & Operations",
+      "unitPrice": 250,
+      "quantity": 60,
+      "note": "Biryani Rs. 200 + water bottle Rs. 50"
+    },
+    {
+      "id": "brochures",
+      "label": "Brochures",
+      "category": "Event & Operations",
+      "unitPrice": 30,
+      "quantity": 20,
+      "note": "Per brochure"
+    },
+    {
+      "id": "balloons",
+      "label": "Balloons",
+      "category": "Event & Operations",
+      "unitPrice": 200,
+      "quantity": 5,
+      "note": "Per pack"
+    },
+    {
+      "id": "event-badges",
+      "label": "Event Badges",
+      "category": "Event & Operations",
+      "unitPrice": 35000,
+      "quantity": 1,
+      "note": "Total badge budget. Replaces event jackets (60 × Rs. 2,500 = Rs. 150,000). Split into a per-badge price once the count is confirmed"
+    },
+    {
+      "id": "projector-extras",
+      "label": "Other Event Extras",
+      "category": "Event & Operations",
+      "unitPrice": 0,
+      "quantity": 1,
+      "note": "Miscellaneous setup extras. No separate projector screen. Nothing set aside",
+      "intentionalZero": true
+    },
+    {
+      "id": "arcane-winner",
+      "label": "Arcane Prize Money",
+      "category": "Prizes & Awards",
+      "unitPrice": 35000,
+      "quantity": 1
+    },
+    {
+      "id": "ctf-prizes",
+      "label": "CTF Prizes (vouchers)",
+      "category": "Prizes & Awards",
+      "unitPrice": 0,
+      "quantity": 1,
+      "note": "Winner: HtB voucher. Runner-up: SCJPT voucher. No cash prize; set a price only if the society pays for the vouchers",
+      "intentionalZero": true
+    },
+    {
+      "id": "hackathon-winner",
+      "label": "Hackathon Winner Prize",
+      "category": "Prizes & Awards",
+      "unitPrice": 15000,
+      "quantity": 1,
+      "note": "Plus a voucher"
+    },
+    {
+      "id": "hackathon-runnerup",
+      "label": "Hackathon Runner-up Prize",
+      "category": "Prizes & Awards",
+      "unitPrice": 5000,
+      "quantity": 1,
+      "note": "Runner-up cash prize"
+    },
+    {
+      "id": "cypher-hunt",
+      "label": "Cypher Hunt Winner Prize",
+      "category": "Prizes & Awards",
+      "unitPrice": 14000,
+      "quantity": 1
+    },
+    {
+      "id": "mini-games",
+      "label": "Mini Games Prizes",
+      "category": "Prizes & Awards",
+      "unitPrice": 7000,
+      "quantity": 1,
+      "note": "Gift hampers or similar, not a cash pool. Rs. 7,000 is the total allowance"
+    },
+    {
+      "id": "ambassador-prize",
+      "label": "Best Ambassador Cash Prize",
+      "category": "Prizes & Awards",
+      "unitPrice": 10000,
+      "quantity": 1,
+      "note": "For the Best / Lead Ambassador (their shield is counted under shields)"
+    }
+  ]
+}

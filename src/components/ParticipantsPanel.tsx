@@ -1,237 +1,193 @@
-import React, { useState } from 'react';
-import { PARTICIPANT_GROUPS, SPONSOR_TIERS, SPONSORSHIP_INCOME } from '../data';
-import { Users, TrendingUp, Award, Star, ChevronDown, ChevronUp } from 'lucide-react';
+import React from 'react';
+import { ChevronDown, Plus } from 'lucide-react';
+import { PARTICIPANT_GROUPS, SPONSOR_PERKS, ParticipantGroup } from '../data';
+import { BudgetData, INCOME_GROUPS, IncomeGroup, IncomeRow, sumIncome } from '../budget';
+import { AutoText } from './AutoText';
 
-const categoryConfig: Record<string, { color: string; label: string }> = {
-  Guests:        { color: 'var(--bar-kips)',  label: 'Guest' },
-  Sponsors:      { color: 'var(--accent-gold)', label: 'Sponsor' },
-  Stalls:        { color: 'var(--accent)',    label: 'Stall' },
-  Winners:       { color: 'var(--good)',      label: 'Winner' },
-  Management:    { color: 'var(--bar-peer)',  label: 'Management' },
-  Collaborators: { color: 'var(--bar-big)',   label: 'Partner' },
+const GROUPS: { key: ParticipantGroup['category']; title: string }[] = [
+  { key: 'Guests', title: 'Guests' },
+  { key: 'Sponsors', title: 'Sponsors' },
+  { key: 'Stalls', title: 'Stalls' },
+  { key: 'Collaborators', title: 'Partners' },
+  { key: 'Winners', title: 'Winners' },
+  { key: 'Management', title: 'Our team & faculty' },
+];
+
+const Disclosure: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <details className="panel mt-3">
+    <summary className="flex items-center gap-3 px-5 py-4 font-semibold">
+      <span className="flex-1">{title}</span>
+      <ChevronDown className="chevron w-4 h-4" style={{ color: 'var(--ink-soft)' }} />
+    </summary>
+    <div className="px-5 pb-5 text-sm">{children}</div>
+  </details>
+);
+
+const ADD_LABEL: Record<IncomeGroup, string> = {
+  sponsor: 'Add a sponsor',
+  stall: 'Add a stall or VIP',
+  registration: 'Add a registration',
 };
 
-export const ParticipantsPanel: React.FC = () => {
-  const [showAllParticipants, setShowAllParticipants] = useState(false);
+interface Props {
+  data: BudgetData;
+  isAdmin: boolean;
+  onChange: (income: IncomeRow[]) => void;
+}
 
-  const displayedGroups = showAllParticipants
-    ? PARTICIPANT_GROUPS
-    : PARTICIPANT_GROUPS.slice(0, 8);
+export const ParticipantsPanel: React.FC<Props> = ({ data, isAdmin, onChange }) => {
+  const n = (x: number) => x.toLocaleString('en-PK');
+  const soft = { color: 'var(--ink-soft)' };
+  const num = (v: string) => Math.max(0, Math.round(Number(v)) || 0);
 
-  const incomeEntries = Object.entries(SPONSORSHIP_INCOME).filter(([k]) => k !== 'total') as [
-    string,
-    { label: string; amount: number }
-  ][];
+  const update = (id: string, patch: Partial<IncomeRow>) =>
+    onChange(data.income.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  const remove = (row: IncomeRow) => {
+    if (confirm(`Remove "${row.label}" from the income?`)) onChange(data.income.filter((r) => r.id !== row.id));
+  };
+  const add = (group: IncomeGroup) =>
+    onChange([...data.income, { id: `income-${Date.now().toString(36)}`, label: 'New source', group, price: 0, quantity: 0 }]);
+
+  const numberInput = (row: IncomeRow, key: 'price' | 'quantity', width: string, label: string) => (
+    <input
+      type="number"
+      min={0}
+      inputMode="numeric"
+      className={`input input-num ${width}`}
+      value={row[key] || ''}
+      placeholder="0"
+      onChange={(e) => update(row.id, { [key]: num(e.target.value) })}
+      aria-label={`${label} for ${row.label}`}
+    />
+  );
+
+  // participant counts tied to income rows follow whatever is in the table
+  const countOf = (p: ParticipantGroup) =>
+    p.incomeIds
+      ? String(data.income.filter((r) => p.incomeIds!.includes(r.id)).reduce((s, r) => s + r.quantity, 0))
+      : p.count;
 
   return (
-    <section id="participants-panel" className="py-7 rule-b scroll-mt-6">
-      {/* Section Header */}
-      <div className="flex items-center gap-2 mb-1">
-        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--bar-kips)' }} />
-        <span className="label">Event Scope & Revenue</span>
-      </div>
-      <h2 className="serif text-2xl sm:text-3xl font-semibold tracking-tight mb-1" style={{ color: 'var(--ink)' }}>
-        Participants & Sponsorship
-      </h2>
-      <p className="text-xs sm:text-sm mb-6" style={{ color: 'var(--ink-secondary)' }}>
-        Full guest & participant list alongside sponsorship tiers and projected income targets set by the Sponsorship & Community Outreach team.
+    <section id="people" className="section">
+      <h2 className="section-title">People &amp; sponsors</h2>
+      <p className="section-lead">
+        {isAdmin
+          ? 'Expected income in PKR. Every row here can be edited, added or removed.'
+          : 'Money we expect to bring in, in PKR, before discounts.'}
       </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        {/* LEFT: Participant Groups */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="panel p-4 sm:p-5">
-            <div className="flex items-center gap-2 pb-3 rule-b mb-3">
-              <Users className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink)' }}>
-                Guest & Participant List
-              </span>
-              <span
-                className="ml-auto text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded-full border"
-                style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--rule)', color: 'var(--ink-soft)' }}
-              >
-                {PARTICIPANT_GROUPS.length} groups
-              </span>
-            </div>
-
-            <ul className="space-y-1.5">
-              {displayedGroups.map((pg) => {
-                const cfg = categoryConfig[pg.category];
-                return (
-                  <li
-                    key={pg.group}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg border"
-                    style={{ backgroundColor: 'var(--surface-raised)', borderColor: 'var(--rule-light)' }}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-2 h-2 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: cfg.color }}
-                      />
-                      <span className="text-xs font-medium truncate" style={{ color: 'var(--ink)' }}>
-                        {pg.group}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                      <span
-                        className="text-[10px] px-1.5 py-0.5 rounded font-bold font-mono"
-                        style={{ backgroundColor: 'var(--surface-subtle)', color: cfg.color }}
-                      >
-                        {pg.count}
-                      </span>
-                      <span
-                        className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded"
-                        style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-soft)' }}
-                      >
-                        {cfg.label}
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {PARTICIPANT_GROUPS.length > 8 && (
-              <button
-                type="button"
-                onClick={() => setShowAllParticipants((v) => !v)}
-                className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors hover:bg-[var(--surface-raised)]"
-                style={{ borderColor: 'var(--rule)', color: 'var(--accent)' }}
-              >
-                {showAllParticipants ? (
-                  <><ChevronUp className="w-3.5 h-3.5" /> Show Less</>
-                ) : (
-                  <><ChevronDown className="w-3.5 h-3.5" /> Show {PARTICIPANT_GROUPS.length - 8} More</>
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* RIGHT: Sponsorship Tiers + Income */}
-        <div className="lg:col-span-7 space-y-4">
-
-          {/* Tier Cards */}
-          <div className="panel p-4 sm:p-5">
-            <div className="flex items-center gap-2 pb-3 rule-b mb-3">
-              <Star className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} />
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink)' }}>
-                Sponsorship Tiers
-              </span>
-              <span
-                className="ml-auto text-[10.5px] font-mono font-bold"
-                style={{ color: 'var(--good)' }}
-              >
-                Goal: PKR {SPONSORSHIP_INCOME.total.toLocaleString()}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {SPONSOR_TIERS.map((tier) => (
-                <div
-                  key={tier.tier}
-                  className="p-3 rounded-xl border relative overflow-hidden"
-                  style={{ backgroundColor: 'var(--surface-raised)', borderColor: 'var(--rule-light)' }}
-                >
-                  {/* Left accent bar */}
-                  <div
-                    className="absolute left-0 top-0 bottom-0 w-0.5"
-                    style={{ backgroundColor: tier.color }}
-                  />
-                  <div className="pl-2">
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="text-xs font-bold"
-                          style={{ color: tier.color }}
-                        >
-                          {tier.tier}
-                        </span>
-                        <span
-                          className="text-[9.5px] px-1.5 py-0.5 rounded font-mono"
-                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-soft)' }}
-                        >
-                          ×{tier.count}
-                        </span>
-                      </div>
-                      <span className="font-mono text-xs font-bold" style={{ color: 'var(--ink)' }}>
-                        PKR {tier.contribution.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="font-mono text-[10px] font-semibold mb-1.5" style={{ color: 'var(--ink-soft)' }}>
-                      {tier.projectedRate !== undefined
-                        ? <>Projected: {tier.count} × PKR {tier.projectedRate.toLocaleString()} = PKR {(tier.projectedRate * tier.count).toLocaleString()}</>
-                        : <>Total: PKR {(tier.contribution * tier.count).toLocaleString()}</>}
-                    </div>
-                    <ul className="space-y-0.5">
-                      {tier.perks.slice(0, 3).map((perk) => (
-                        <li key={perk} className="flex items-center gap-1.5 text-[10.5px]" style={{ color: 'var(--ink-secondary)' }}>
-                          <span className="w-1 h-1 rounded-full flex-shrink-0" style={{ backgroundColor: tier.color }} />
-                          {perk}
-                        </li>
-                      ))}
-                      {tier.perks.length > 3 && (
-                        <li className="text-[10px] opacity-60" style={{ color: 'var(--ink-soft)' }}>
-                          +{tier.perks.length - 3} more perks
-                        </li>
+      <div className="panel mt-6 overflow-x-auto">
+        <table className={`table ${isAdmin ? 'income-admin' : ''}`}>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th className="num">Price</th>
+              <th className="num">Qty</th>
+              <th className="num">Income</th>
+            </tr>
+          </thead>
+          {INCOME_GROUPS.map((g) => (
+            <tbody key={g.key}>
+              <tr>
+                <td colSpan={3} className="font-semibold">
+                  {g.title}
+                </td>
+                <td className="num font-bold">{n(sumIncome(data.income, [g.key]))}</td>
+              </tr>
+              {data.income
+                .filter((r) => r.group === g.key)
+                .map((r) => (
+                  <tr key={r.id} className="income-row" style={!isAdmin && !r.quantity ? soft : undefined}>
+                    <td className="pl-4 sm:pl-6">
+                      {isAdmin ? (
+                        <>
+                          <AutoText
+                            value={r.label}
+                            onChange={(e) => update(r.id, { label: e.target.value })}
+                            aria-label="Income name"
+                          />
+                          <AutoText
+                            className="text-xs"
+                            style={soft}
+                            value={r.note ?? ''}
+                            placeholder="Add a note"
+                            onChange={(e) => update(r.id, { note: e.target.value || undefined })}
+                            aria-label={`Note for ${r.label}`}
+                          />
+                          <button type="button" className="text-xs underline cursor-pointer" style={soft} onClick={() => remove(r)}>
+                            Remove
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          {r.label}
+                          {r.note && (
+                            <div className="text-xs" style={soft}>
+                              {r.note}
+                            </div>
+                          )}
+                        </>
                       )}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Income Breakdown Summary */}
-          <div
-            className="panel p-4 sm:p-5 border relative overflow-hidden"
-            style={{ borderColor: 'var(--good)' }}
-          >
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-[var(--good)]" />
-            <div className="flex items-center gap-2 pb-3 rule-b mb-3">
-              <TrendingUp className="w-4 h-4 text-[var(--good)]" />
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink)' }}>
-                Projected Income Breakdown
-              </span>
-            </div>
-
-            <div className="space-y-1.5">
-              {incomeEntries.map(([key, entry]) => {
-                const pct = (entry.amount / SPONSORSHIP_INCOME.total) * 100;
-                return (
-                  <div key={key} className="space-y-0.5">
-                    <div className="flex justify-between text-[11.5px]">
-                      <span style={{ color: 'var(--ink)' }}>{entry.label}</span>
-                      <span className="font-mono font-semibold" style={{ color: 'var(--good)' }}>
-                        PKR {entry.amount.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="w-full h-1 rounded-full bg-[var(--surface-subtle)]">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${pct}%`, backgroundColor: 'var(--good)' }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div
-              className="mt-4 pt-3 rule-t flex items-center justify-between"
-            >
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-soft)' }}>
-                Total Projected Income
-              </span>
-              <span className="serif text-2xl font-bold font-mono" style={{ color: 'var(--good)' }}>
-                PKR {SPONSORSHIP_INCOME.total.toLocaleString()}
-              </span>
-            </div>
-          </div>
-
-        </div>
+                    </td>
+                    <td className="num">{isAdmin ? numberInput(r, 'price', 'w-[72px] sm:w-28', 'Income price') : n(r.price)}</td>
+                    <td className="num">
+                      {isAdmin ? numberInput(r, 'quantity', 'w-12 sm:w-20', 'Income quantity') : r.quantity || '–'}
+                    </td>
+                    <td className="num">{r.quantity ? n(r.price * r.quantity) : '–'}</td>
+                  </tr>
+                ))}
+              {isAdmin && (
+                <tr>
+                  <td colSpan={4}>
+                    <button type="button" className="btn" onClick={() => add(g.key)}>
+                      <Plus className="w-4 h-4" /> {ADD_LABEL[g.key]}
+                    </button>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          ))}
+          <tfoot>
+            <tr>
+              <td colSpan={3} className="font-semibold" style={{ borderTop: '2px solid var(--rule)' }}>
+                Expected income
+              </td>
+              <td className="num font-bold" style={{ borderTop: '2px solid var(--rule)' }}>
+                {n(sumIncome(data.income))}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
+
+      <Disclosure title="What each package includes">
+        <dl className="space-y-3">
+          {SPONSOR_PERKS.map((p) => (
+            <div key={p.name} className="flex flex-col sm:flex-row sm:gap-4">
+              <dt className="sm:w-32 flex-shrink-0 font-semibold">{p.name}</dt>
+              <dd style={{ color: 'var(--ink-secondary)' }}>{p.perks.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </Disclosure>
+
+      <Disclosure title="Who's involved">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
+          {GROUPS.map((g) => (
+            <div key={g.key}>
+              <div className="font-semibold mb-1.5">{g.title}</div>
+              <ul className="space-y-1">
+                {PARTICIPANT_GROUPS.filter((p) => p.category === g.key && countOf(p) !== '0').map((p) => (
+                  <li key={p.group} className="flex justify-between gap-3">
+                    <span style={{ color: 'var(--ink-secondary)' }}>{p.group}</span>
+                    <span className="font-mono whitespace-nowrap">{countOf(p)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Disclosure>
     </section>
   );
 };

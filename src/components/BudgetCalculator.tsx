@@ -1,527 +1,295 @@
 import React, { useState } from 'react';
-import { CalculatorItem, DEFAULT_CALCULATOR_ITEMS, BUDGET_TABLE } from '../data';
-import { RotateCcw, Plus, Trash2, CheckCircle2, DollarSign, PieChart, ArrowUpDown } from 'lucide-react';
+import { Plus, RotateCcw, Trash2, AlertTriangle } from 'lucide-react';
+import {
+  BudgetData,
+  BudgetItem,
+  CATEGORIES,
+  CATEGORY_COLORS,
+  isUnpriced,
+  itemTotal,
+  orderedCategories,
+  pkr,
+  STALL_ITEM_ID,
+  stallDaysNeeded,
+  sumItems,
+} from '../budget';
+import { AutoText } from './AutoText';
 
-interface BudgetCalculatorProps {
-  items: CalculatorItem[];
-  onItemsChange: (items: CalculatorItem[]) => void;
+interface Props {
+  data: BudgetData;
+  official: BudgetData;
+  isAdmin: boolean;
+  isDirty: boolean;
+  onChange: (data: BudgetData) => void;
+  onReset: () => void;
 }
 
-export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ items, onItemsChange }) => {
-  const [showAddCustom, setShowAddCustom] = useState(false);
-  const [customLabel, setCustomLabel] = useState('');
-  const [customPrice, setCustomPrice] = useState<number>(1000);
-  const [customQty, setCustomQty] = useState<number>(10);
+const ROW =
+  'flex flex-wrap sm:grid sm:grid-cols-[minmax(0,1fr)_112px_72px_96px_28px] gap-x-3 gap-y-2 items-start px-4 sm:px-5';
+const EMPTY = { label: '', category: 'Other', unitPrice: 0, quantity: 1 };
 
-  const handleQtyChange = (id: string, deltaOrVal: number, isAbsolute = false) => {
-    onItemsChange(
-      items.map(item => {
-        if (item.id !== id) return item;
-        const nextQty = isAbsolute ? deltaOrVal : item.quantity + deltaOrVal;
-        return {
-          ...item,
-          quantity: Math.max(0, isNaN(nextQty) ? 0 : nextQty)
-        };
-      })
-    );
-  };
+export const BudgetCalculator: React.FC<Props> = ({ data, official, isAdmin, isDirty, onChange, onReset }) => {
+  const [adding, setAdding] = useState(false);
+  const [showNotes, setShowNotes] = useState(true);
+  const [form, setForm] = useState(EMPTY);
 
-  const handlePriceChange = (id: string, newPrice: number) => {
-    onItemsChange(
-      items.map(item => {
-        if (item.id !== id) return item;
-        return {
-          ...item,
-          unitPrice: Math.max(0, isNaN(newPrice) ? 0 : newPrice)
-        };
-      })
-    );
-  };
+  const officialById = new Map<string, BudgetItem>(official.items.map((i) => [i.id, i]));
+  const soft = { color: 'var(--ink-soft)' };
+  const num = (v: string) => Math.max(0, Math.round(Number(v)) || 0);
+  const plain = (n: number) => n.toLocaleString('en-PK');
+  const stallDays = stallDaysNeeded(data.income);
 
-  const handleResetPriceToAvg = (id: string) => {
-    onItemsChange(
-      items.map(item => {
-        if (item.id !== id) return item;
-        return {
-          ...item,
-          unitPrice: item.avgPrice
-        };
-      })
-    );
-  };
+  const updateItem = (id: string, patch: Partial<BudgetItem>) =>
+    onChange({ ...data, items: data.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) });
 
-  const handleResetAll = () => {
-    onItemsChange(DEFAULT_CALCULATOR_ITEMS);
-  };
+  const removeItem = (id: string) => onChange({ ...data, items: data.items.filter((i) => i.id !== id) });
 
-  const handleAddCustomItem = (e: React.FormEvent) => {
+  const addItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customLabel.trim()) return;
-
-    const newItem: CalculatorItem = {
-      id: `custom-${Date.now()}`,
-      label: customLabel.trim(),
-      category: 'Custom',
-      avgPrice: customPrice,
-      unitPrice: customPrice,
-      quantity: customQty,
-      note: 'Custom society event item'
-    };
-
-    onItemsChange([...items, newItem]);
-    setCustomLabel('');
-    setCustomPrice(1000);
-    setCustomQty(10);
-    setShowAddCustom(false);
+    if (!form.label.trim()) return;
+    const slug = form.label.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+    onChange({
+      ...data,
+      items: [...data.items, { id: `${slug}-${Date.now().toString(36)}`, ...form, label: form.label.trim() }],
+    });
+    setForm(EMPTY);
+    setAdding(false);
   };
 
-  const handleDeleteItem = (id: string) => {
-    onItemsChange(items.filter(item => item.id !== id));
-  };
-
-  // Grouped subtotals
-  const totalCost = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
-  const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
-
-  const categories = ['Chief Guest', 'Contributors & Vendors', 'VIP Gifts', 'Event & Operations', 'Prizes & Awards', 'Custom'] as const;
-
-  const categoryColors: Record<string, string> = {
-    'Chief Guest': 'var(--bar-kips)',
-    'Contributors & Vendors': 'var(--bar-peer)',
-    'VIP Gifts': 'var(--accent-gold)',
-    'Event & Operations': 'var(--accent)',
-    'Prizes & Awards': 'var(--good)',
-    'Custom': 'var(--bar-big)'
+  const numberCell = (item: BudgetItem, key: 'unitPrice' | 'quantity', className: string, ariaLabel: string) => {
+    const off = officialById.get(item.id);
+    const edited = !off || off[key] !== item[key];
+    return (
+      <label className={`flex items-center gap-2 sm:order-none sm:w-auto ${className}`}>
+        {key === 'quantity' && (
+          <span className="sm:hidden" style={soft}>
+            ×
+          </span>
+        )}
+        <input
+          type="number"
+          min={0}
+          inputMode="numeric"
+          className="input input-num"
+          style={edited ? { borderColor: 'var(--accent-gold)' } : undefined}
+          title={off && edited ? `Official: ${plain(off[key])}` : undefined}
+          value={item[key] || ''}
+          placeholder="0"
+          onChange={(e) => updateItem(item.id, { [key]: num(e.target.value) })}
+          aria-label={ariaLabel}
+        />
+      </label>
+    );
   };
 
   return (
-    <section id="budget-calculator" className="py-7 rule-b scroll-mt-6">
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-3 mb-6">
+    <section id="budget" className="section">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
-            <span className="label">Financial Modeling &amp; Sourcing</span>
-          </div>
-          <h2 className="serif text-2xl sm:text-3xl font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
-            Budget Calculator &amp; Unit Rates
-          </h2>
-          <p className="text-xs sm:text-sm mt-1" style={{ color: 'var(--ink-secondary)' }}>
-            Adjust item counts and edit unit prices directly based on live quotes. Default rates reflect verified Pakistani supplier benchmarks.
+          <h2 className="section-title">Budget</h2>
+          <p className="section-lead">
+            {isAdmin ? (
+              <>
+                You are editing the official budget. Press <strong>Save for everyone</strong> when done.
+              </>
+            ) : (
+              <>
+                Try your own numbers.{' '}
+                <strong style={{ color: 'var(--accent-gold)' }}>Your changes are discarded when you reload the page.</strong>
+              </>
+            )}
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleResetAll}
-          className="btn-toggle inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shadow-2xs"
-          title="Reset all prices and quantities to default benchmarks"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Benchmarks</span>
+        <button type="button" className="btn flex-shrink-0" onClick={() => setShowNotes(!showNotes)} aria-pressed={showNotes}>
+          {showNotes ? 'Hide notes' : 'Show notes'}
         </button>
       </div>
 
-      {/* Allocation Visual Bar */}
-      {totalCost > 0 && (
-        <div className="panel p-4 mb-6 space-y-2.5">
-          <div className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 font-semibold" style={{ color: 'var(--ink)' }}>
-              <PieChart className="w-3.5 h-3.5 text-[var(--accent)]" />
-              <span>Budget Allocation Distribution</span>
-            </div>
-            <span className="font-mono text-[11px] font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-              Total: PKR {totalCost.toLocaleString()}
-            </span>
-          </div>
-
-          {/* Stacked Progress Bar */}
-          <div className="w-full h-2.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden flex">
-            {categories.map((cat) => {
-              const groupItems = items.filter(i => i.category === cat);
-              const groupTotal = groupItems.reduce((sum, i) => sum + (i.quantity * i.unitPrice), 0);
-              const pct = totalCost > 0 ? (groupTotal / totalCost) * 100 : 0;
-              if (pct <= 0) return null;
-
-              return (
-                <div
-                  key={cat}
-                  style={{
-                    width: `${pct}%`,
-                    backgroundColor: categoryColors[cat]
-                  }}
-                  title={`${cat}: PKR ${groupTotal.toLocaleString()} (${pct.toFixed(1)}%)`}
-                  className="h-full transition-all duration-300 first:rounded-l-full last:rounded-r-full"
-                />
-              );
-            })}
-          </div>
-
-          {/* Allocation Legend */}
-          <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px]">
-            {categories.map((cat) => {
-              const groupItems = items.filter(i => i.category === cat);
-              const groupTotal = groupItems.reduce((sum, i) => sum + (i.quantity * i.unitPrice), 0);
-              const pct = totalCost > 0 ? (groupTotal / totalCost) * 100 : 0;
-              if (groupItems.length === 0 || groupTotal === 0) return null;
-
-              return (
-                <div key={cat} className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: categoryColors[cat] }} />
-                  <span className="opacity-80" style={{ color: 'var(--ink)' }}>{cat}:</span>
-                  <span className="font-mono font-semibold" style={{ color: 'var(--ink)' }}>{pct.toFixed(0)}%</span>
-                  <span className="font-mono text-[10px] opacity-60" style={{ color: 'var(--ink-soft)' }}>
-                    (PKR {groupTotal.toLocaleString()})
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      {!isAdmin && isDirty && (
+        <button type="button" className="btn mt-4" onClick={onReset}>
+          <RotateCcw className="w-4 h-4" /> Back to official figures
+        </button>
       )}
 
-      {/* Main Layout Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        {/* Left Column: Detailed Items Table with Editable Unit Price and Quantity (8 cols) */}
-        <div className="lg:col-span-8 space-y-5">
-          {categories.map((cat) => {
-            const groupItems = items.filter(i => i.category === cat);
-            if (groupItems.length === 0) return null;
+      <div className="panel mt-6 overflow-hidden">
+        <div className={`${ROW} hidden sm:grid py-3 text-xs font-semibold rule-b`} style={soft}>
+          <span>Item</span>
+          <span className="text-right">Unit price</span>
+          <span className="text-right">Qty</span>
+          <span className="text-right">Total (PKR)</span>
+          <span />
+        </div>
 
-            const groupSubtotal = groupItems.reduce((sum, i) => sum + (i.quantity * i.unitPrice), 0);
-            const groupCount = groupItems.reduce((sum, i) => sum + i.quantity, 0);
-
-            return (
-              <div key={cat} className="panel p-4 sm:p-5 space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 rule-b">
-                  <div className="flex items-center gap-2">
-                    <span 
-                      className="w-2.5 h-2.5 rounded-full" 
-                      style={{ backgroundColor: categoryColors[cat] }} 
-                    />
-                    <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink)' }}>
-                      {cat}
-                    </h3>
-                    <span className="text-[10.5px] px-2 py-0.5 rounded-full font-mono font-medium border" style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--rule)', color: 'var(--ink-soft)' }}>
-                      {groupCount} units
-                    </span>
-                  </div>
-                  <span className="text-xs font-mono font-bold" style={{ color: 'var(--accent)' }}>
-                    Subtotal: PKR {groupSubtotal.toLocaleString()}
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {groupItems.map((item) => {
-                    const isCustomPrice = item.unitPrice !== item.avgPrice;
-                    const itemTotal = item.quantity * item.unitPrice;
-
-                    return (
-                      <div 
-                        key={item.id}
-                        className="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 transition-all hover:border-[var(--accent)]"
-                        style={{
-                          backgroundColor: 'var(--surface-subtle)',
-                          borderColor: isCustomPrice ? 'var(--accent-gold)' : 'var(--rule)'
-                        }}
-                      >
-                        {/* Item Label & Notes */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold" style={{ color: 'var(--ink)' }}>
-                              {item.label}
-                            </span>
-                            {item.category === 'Custom' && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteItem(item.id)}
-                                className="text-xs opacity-60 hover:opacity-100 hover:text-red-500 cursor-pointer p-0.5"
-                                title="Remove custom item"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                          {item.note && (
-                            <p className="text-[11.5px] mt-0.5 leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
-                              {item.note}
-                            </p>
-                          )}
-                          {item.flag && (
-                            <p className="text-[11.5px] mt-1.5 px-2 py-1 rounded-md border font-semibold leading-relaxed" style={{ backgroundColor: 'var(--accent-gold-dim)', borderColor: 'var(--accent-gold)', color: 'var(--accent-gold)' }}>
-                              ⚠ {item.flag}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Controls: Editable Price + Quantity Stepper + Item Total */}
-                        <div className="flex flex-wrap items-center gap-4 self-start sm:self-auto">
-                          
-                          {/* Unit Price Input */}
-                          <div className="flex flex-col items-end">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60 mb-0.5" style={{ color: 'var(--ink-soft)' }}>
-                              Unit Price (PKR)
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              <div className="relative">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  step="50"
-                                  value={item.unitPrice}
-                                  onChange={(e) => handlePriceChange(item.id, parseInt(e.target.value) || 0)}
-                                  className="w-24 px-2.5 py-1.5 text-right rounded-lg border font-mono text-xs font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
-                                  style={{
-                                    backgroundColor: 'var(--surface)',
-                                    borderColor: isCustomPrice ? 'var(--accent-gold)' : 'var(--rule)',
-                                    color: 'var(--ink)'
-                                  }}
-                                />
-                              </div>
-                              {isCustomPrice && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleResetPriceToAvg(item.id)}
-                                  className="text-[10px] font-mono px-1.5 py-1 rounded-md border transition-colors cursor-pointer hover:bg-[var(--surface-raised)]"
-                                  style={{
-                                    backgroundColor: 'var(--surface)',
-                                    borderColor: 'var(--accent-gold)',
-                                    color: 'var(--accent-gold)'
-                                  }}
-                                  title={`Reset to benchmark average (PKR ${item.avgPrice.toLocaleString()})`}
-                                >
-                                  Avg
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Quantity Stepper */}
-                          <div className="flex flex-col items-center">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60 mb-0.5" style={{ color: 'var(--ink-soft)' }}>
-                              Quantity
-                            </span>
-                            <div className="flex items-center rounded-lg border overflow-hidden" style={{ borderColor: 'var(--rule)' }}>
-                              <button
-                                type="button"
-                                onClick={() => handleQtyChange(item.id, -1)}
-                                className="w-7 h-7 bg-[var(--surface)] text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-[var(--surface-raised)] transition-colors"
-                                style={{ color: 'var(--ink)' }}
-                              >
-                                -
-                              </button>
-                              <input
-                                type="number"
-                                min="0"
-                                value={item.quantity}
-                                onChange={(e) => handleQtyChange(item.id, parseInt(e.target.value) || 0, true)}
-                                className="w-12 text-center py-1 bg-[var(--surface)] font-mono text-xs font-semibold border-x"
-                                style={{
-                                  borderColor: 'var(--rule)',
-                                  color: 'var(--ink)'
-                                }}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => handleQtyChange(item.id, 1)}
-                                className="w-7 h-7 bg-[var(--surface)] text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-[var(--surface-raised)] transition-colors"
-                                style={{ color: 'var(--ink)' }}
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Item Subtotal */}
-                          <div className="w-24 text-right">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60 block mb-0.5" style={{ color: 'var(--ink-soft)' }}>
-                              Subtotal
-                            </span>
-                            <span className="text-xs font-mono font-bold block py-1" style={{ color: 'var(--ink)' }}>
-                              PKR {itemTotal.toLocaleString()}
-                            </span>
-                          </div>
-
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Add Custom Item Button & Form */}
-          {!showAddCustom ? (
-            <button
-              type="button"
-              onClick={() => setShowAddCustom(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-dashed transition-all cursor-pointer hover:bg-[var(--surface-raised)] hover:border-[var(--accent)]"
-              style={{
-                backgroundColor: 'var(--surface)',
-                borderColor: 'var(--rule)',
-                color: 'var(--accent)'
-              }}
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Custom Event Item / Additional Expense</span>
-            </button>
-          ) : (
-            <form onSubmit={handleAddCustomItem} className="panel p-5 space-y-4">
-              <div className="flex items-center justify-between pb-2 rule-b">
-                <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink)' }}>
-                  Add Custom Event Item
+        {orderedCategories(data.items).map((cat) => {
+          const items = data.items.filter((i) => i.category === cat);
+          return (
+            <div key={cat}>
+              <div className="flex items-center gap-2.5 px-4 sm:px-5 pt-6 pb-2">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[cat] ?? 'var(--ink-soft)' }} />
+                <h3 className="font-semibold flex-1">{cat}</h3>
+                <span className="font-mono text-sm" style={soft}>
+                  {pkr(items.reduce((s, i) => s + itemTotal(i), 0))}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setShowAddCustom(false)}
-                  className="text-xs opacity-60 hover:opacity-100 cursor-pointer"
-                >
-                  Cancel
-                </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-                <div className="sm:col-span-1">
-                  <label className="block text-[11px] font-semibold mb-1 opacity-80" style={{ color: 'var(--ink)' }}>
-                    Item Description
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. VIP Lanyards / Badges"
-                    value={customLabel}
-                    onChange={(e) => setCustomLabel(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border text-xs"
-                    style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--rule)', color: 'var(--ink)' }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold mb-1 opacity-80" style={{ color: 'var(--ink)' }}>
-                    Unit Price (PKR)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    value={customPrice}
-                    onChange={(e) => setCustomPrice(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 rounded-lg border font-mono text-xs font-semibold"
-                    style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--rule)', color: 'var(--ink)' }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold mb-1 opacity-80" style={{ color: 'var(--ink)' }}>
-                    Quantity
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    required
-                    value={customQty}
-                    onChange={(e) => setCustomQty(parseInt(e.target.value) || 1)}
-                    className="w-full px-3 py-2 rounded-lg border font-mono text-xs font-semibold"
-                    style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--rule)', color: 'var(--ink)' }}
-                  />
-                </div>
-              </div>
+              <ul>
+                {items.map((item) => {
+                  const canDelete = isAdmin || !officialById.has(item.id);
+                  return (
+                    <li key={item.id} className={`${ROW} py-2.5 border-t`} style={{ borderColor: 'var(--rule-light)' }}>
+                      <div className="order-1 sm:order-none w-[calc(100%-108px)] sm:w-auto min-w-0 sm:pt-1.5">
+                        {isAdmin ? (
+                          <AutoText
+                            value={item.label}
+                            onChange={(e) => updateItem(item.id, { label: e.target.value })}
+                            aria-label="Item name"
+                          />
+                        ) : (
+                          <div>{item.label}</div>
+                        )}
+                        {isUnpriced(item) && (
+                          <div className="text-xs" style={{ color: 'var(--accent-gold)' }}>
+                            No price yet
+                          </div>
+                        )}
+                        {item.id === STALL_ITEM_ID && stallDays > 0 && item.quantity !== stallDays && (
+                          <div className="text-xs mt-0.5" style={{ color: 'var(--accent-gold)' }}>
+                            The planned stalls need {stallDays} stall-days.{' '}
+                            <button type="button" className="underline cursor-pointer" onClick={() => updateItem(item.id, { quantity: stallDays })}>
+                              Use {stallDays}
+                            </button>
+                          </div>
+                        )}
+                        {item.flag && (
+                          <div className="text-xs mt-0.5 flex gap-1.5" style={{ color: 'var(--accent-gold)' }}>
+                            <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                            {item.flag}
+                          </div>
+                        )}
+                        {showNotes && isAdmin && (
+                          <AutoText
+                            className="text-sm"
+                            style={{ color: 'var(--accent-gold)' }}
+                            value={item.flag ?? ''}
+                            placeholder="Add a warning (optional)"
+                            onChange={(e) => updateItem(item.id, { flag: e.target.value || undefined })}
+                            aria-label={`Warning for ${item.label}`}
+                          />
+                        )}
+                        {showNotes &&
+                          (isAdmin ? (
+                            <AutoText
+                              className="text-sm"
+                              style={{ color: 'var(--ink-secondary)' }}
+                              value={item.note ?? ''}
+                              placeholder="Add a note"
+                              onChange={(e) => updateItem(item.id, { note: e.target.value || undefined })}
+                              aria-label="Item note"
+                            />
+                          ) : (
+                            item.note && (
+                              <div className="text-sm mt-1" style={soft}>
+                                {item.note}
+                              </div>
+                            )
+                          ))}
+                      </div>
 
-              <div className="flex justify-end pt-1">
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
-                  style={{
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--bg)'
-                  }}
-                >
-                  Add to Sourcing Calculator
-                </button>
-              </div>
-            </form>
-          )}
+                      {numberCell(item, 'unitPrice', 'order-3 w-28', `Unit price for ${item.label}`)}
+                      {numberCell(item, 'quantity', 'order-4 w-24', `Quantity for ${item.label}`)}
 
+                      <div className="num font-semibold sm:pt-1.5 order-2 sm:order-none w-24 sm:w-auto">{plain(itemTotal(item))}</div>
+
+                      <div className={`order-5 sm:order-none ml-auto sm:ml-0 sm:pt-1 justify-end ${canDelete ? 'flex' : 'hidden sm:flex'}`}>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            className="p-1.5 rounded-md cursor-pointer opacity-60 hover:opacity-100 hover:text-red-500"
+                            onClick={() => {
+                              if (!isAdmin || confirm(`Remove "${item.label}" from the budget?`)) removeItem(item.id);
+                            }}
+                            aria-label={`Remove ${item.label}`}
+                            title="Remove item"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+
+        <div className="flex items-baseline justify-between px-4 sm:px-5 py-4 border-t-2" style={{ borderColor: 'var(--rule)' }}>
+          <span className="font-semibold">Total</span>
+          <span id="budget-total" className="font-mono text-2xl font-bold">
+            {pkr(sumItems(data.items))}
+          </span>
         </div>
+      </div>
 
-        {/* Right Column: Live Calculation Summary Card (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          <div 
-            className="panel p-5 sm:p-6 space-y-5 border shadow-md relative overflow-hidden"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--accent)'
-            }}
-          >
-            {/* Top decorative accent */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--accent)]" />
-
-            <div>
-              <span className="label text-[10.5px] uppercase tracking-wider block mb-1" style={{ color: 'var(--ink-soft)' }}>
-                Total Estimated Expenditure
-              </span>
-              <div className="serif text-3xl sm:text-4xl font-bold font-mono tracking-tight my-1.5" style={{ color: 'var(--good)' }}>
-                PKR {totalCost.toLocaleString()}
-              </div>
-              <p className="text-xs leading-relaxed opacity-85" style={{ color: 'var(--ink-secondary)' }}>
-                Calculated for <strong style={{ color: 'var(--ink)' }}>{totalQuantity} customized units</strong> across all configured categories.
-              </p>
+      <div className="mt-4">
+        {!adding ? (
+          <button type="button" className="btn" onClick={() => setAdding(true)}>
+            <Plus className="w-4 h-4" /> Add an item
+          </button>
+        ) : (
+          <form onSubmit={addItem} className="panel p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-[2fr_1.4fr_1fr_0.7fr] gap-3 text-sm">
+              <label>
+                <span style={soft}>Name</span>
+                <input
+                  className="input mt-1"
+                  required
+                  autoFocus
+                  value={form.label}
+                  onChange={(e) => setForm({ ...form, label: e.target.value })}
+                />
+              </label>
+              <label>
+                <span style={soft}>Group</span>
+                <select className="input mt-1" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                  {CATEGORIES.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span style={soft}>Unit price (PKR)</span>
+                <input
+                  type="number"
+                  min={0}
+                  className="input input-num mt-1"
+                  value={form.unitPrice || ''}
+                  placeholder="0"
+                  onChange={(e) => setForm({ ...form, unitPrice: num(e.target.value) })}
+                />
+              </label>
+              <label>
+                <span style={soft}>Qty</span>
+                <input
+                  type="number"
+                  min={0}
+                  className="input input-num mt-1"
+                  value={form.quantity || ''}
+                  placeholder="0"
+                  onChange={(e) => setForm({ ...form, quantity: num(e.target.value) })}
+                />
+              </label>
             </div>
-
-            {/* Subtotal Summary Rows */}
-            <div className="space-y-2 pt-3 rule-t text-xs">
-              <span className="text-[10.5px] font-bold uppercase tracking-wider block opacity-70 mb-2" style={{ color: 'var(--ink-soft)' }}>
-                Category Breakdown
-              </span>
-              {categories.map((cat) => {
-                const groupItems = items.filter(i => i.category === cat);
-                if (groupItems.length === 0) return null;
-                const groupSubtotal = groupItems.reduce((sum, i) => sum + (i.quantity * i.unitPrice), 0);
-                const count = groupItems.reduce((sum, i) => sum + i.quantity, 0);
-
-                return (
-                  <div key={cat} className="flex justify-between items-center py-1">
-                    <span className="flex items-center gap-2 text-xs" style={{ color: 'var(--ink)' }}>
-                      <span 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: categoryColors[cat] }} 
-                      />
-                      <span>{cat} ({count}):</span>
-                    </span>
-                    <span className="font-mono font-bold text-xs" style={{ color: 'var(--ink)' }}>
-                      PKR {groupSubtotal.toLocaleString()}
-                    </span>
-                  </div>
-                );
-              })}
+            <div className="flex justify-end gap-2 mt-4">
+              <button type="button" className="btn btn-ghost" onClick={() => setAdding(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                Add item
+              </button>
             </div>
-
-            <div className="pt-3 rule-t flex items-start gap-2 text-[11.5px] opacity-80" style={{ color: 'var(--ink-secondary)' }}>
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-[var(--good)]" />
-              <span>Unit prices update real-time and flow directly into the verified executive summary.</span>
-            </div>
-          </div>
-
-          {/* Reference Market Benchmarks */}
-          <div className="panel p-4 space-y-2.5">
-            <span className="label block text-[10px]" style={{ color: 'var(--ink-soft)' }}>
-              Verified Market Reference Ranges (2026)
-            </span>
-            <div className="space-y-2 text-xs">
-              {BUDGET_TABLE.map((row) => (
-                <div key={row.id} className="flex justify-between items-center py-1 rule-b last:border-b-0">
-                  <span className="truncate pr-2 text-[11.5px] font-medium" style={{ color: 'var(--ink)' }}>
-                    {row.item}
-                  </span>
-                  <span className="font-mono text-[11px] font-semibold flex-shrink-0" style={{ color: 'var(--accent)' }}>
-                    {row.verifiedRange}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
+          </form>
+        )}
       </div>
     </section>
   );

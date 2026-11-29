@@ -75,7 +75,7 @@ body {
   color: var(--ink);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.6;
-  font-size: 14.5px;
+  font-size: 15px;
   transition: background-color 0.25s ease, color 0.25s ease;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -99,9 +99,6 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.panel:hover {
-  box-shadow: var(--shadow-md);
-}
 
 .panel-raised {
   background: var(--surface-raised);
@@ -111,11 +108,9 @@ body {
 }
 
 .label {
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   color: var(--ink-soft);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rule-t {
@@ -130,23 +125,187 @@ body {
   border-left: 1px solid var(--rule);
 }
 
-.btn-toggle {
+@layer components {
+/* ── Shared controls ─────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule);
-  padding: 6px 14px;
+  padding: 7px 14px;
   border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
-  transition: all 0.2s ease;
+  font-size: 13px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
 }
-
-.btn-toggle:hover {
-  background: var(--surface-raised);
+.btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--bg);
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.input {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  width: 100%;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.input-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* Inline editable text (admin): looks like text until hovered or focused */
+.input-inline {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-left: -7px;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+}
+.input-inline:hover {
+  border-color: var(--rule);
+}
+.input-inline:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.section {
+  padding: 72px 0 0;
+  scroll-margin-top: 112px; /* phone header has two rows */
+}
+@media (min-width: 1024px) {
+  .section {
+    scroll-margin-top: 72px;
+  }
+}
+.section-title {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.section-lead {
+  color: var(--ink-secondary);
+  font-size: 15px;
+  margin-top: 6px;
+  max-width: 62ch;
+}
+
+/* ── Tables ───────────────────────────────────────────────────── */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--rule-light);
+  vertical-align: top;
+}
+.table tr:last-child td {
+  border-bottom: none;
+}
+/* phones: tighter cells so four money columns fit */
+@media (max-width: 639px) {
+  .table {
+    font-size: 13px;
+  }
+  .table th,
+  .table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+.num {
+  text-align: right !important;
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+}
+
+/* ── Disclosure (<details>) ───────────────────────────────────── */
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] > summary .chevron {
+  transform: rotate(180deg);
+}
+.chevron {
+  transition: transform 0.2s ease;
+}
+
+/* Hide number spinners: they crowd small inputs */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
 }
 
 /* Custom subtle scrollbar */
@@ -166,4 +325,45 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--ink-soft);
+}
+
+/* Admin income table on phones: name on its own line, price / qty / income underneath. */
+@media (max-width: 639px) {
+  .income-admin,
+  .income-admin thead,
+  .income-admin tbody,
+  .income-admin tfoot {
+    display: block;
+  }
+  .income-admin tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .income-admin tr > :first-child {
+    flex: 1;
+  }
+  .income-admin thead tr > :first-child {
+    display: none;
+  }
+  .income-admin thead tr > :nth-child(2),
+  .income-admin .income-row > :nth-child(2) {
+    flex: 0 0 112px;
+  }
+  .income-admin thead tr > :nth-child(3),
+  .income-admin .income-row > :nth-child(3) {
+    flex: 0 0 84px;
+  }
+  .income-admin thead tr > :nth-child(4),
+  .income-admin .income-row > :nth-child(4) {
+    flex: 1;
+  }
+  .income-admin .income-row > :first-child {
+    flex: 0 0 100%;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .income-admin .income-row > td input {
+    width: 100%;
+  }
 }

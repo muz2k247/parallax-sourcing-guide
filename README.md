@@ -1,33 +1,48 @@
-# Parallax 2026: Gift & Vendor Sourcing Guide
+# Parallax 2026: Budget & Sourcing
 
-An executive procurement guide and interactive budget modeling tool built for the **CSS Society** event management committee for the **Parallax 2026** signature event.
+The budget, sponsorship plan and ordering checklist for the **CSS Society** **Parallax 2026** event.
 
 ## Features
 
-- **Participants & Sponsorship Structure**: Comprehensive accommodation tracking across 21 participant/guest cohorts, 6 sponsorship tiers with custom perks and standee allocations, and revenue projection modeling (PKR 489,000 projected sponsorship income: 4 Silver sponsors at a negotiated PKR 40,000, no Gold or Platinum assumed).
-- **Interactive Financial Modeling & Budget Calculator**: Direct unit rate editing, quantity adjustments, custom expense item creation, and live budget allocation visualization across 5 categories (Chief Guest, Contributors & Vendors, VIP Gifts, Event & Operations, and Prizes & Awards).
-- **Vetted Pakistani Suppliers Directory**: 10 verified commercial vendors with catalog offerings, active URLs, price benchmarks, logistics SLAs, Minimum Order Quantities (MOQ), and operational caveats.
-- **Recipient Gifting Protocol**: Structured 5-tier gifting framework tailored for dignitaries, institutional partners, and delegates.
-- **Ordering & Verification Checklist**: 9-point quality control protocol covering artwork proofing, vendor WhatsApp verification for high-spend line items, standee frame sizes, and delivery buffers.
-- **Verified Executive Summary Modal**: Formatted plain-text and structured summary ready for one-click clipboard copying and executive circulation.
-- **Executive Dark/Light Themes**: Refined high-contrast typographic hierarchy using Plus Jakarta Sans, Newsreader serif, and JetBrains Mono tabular numerals.
+- **Overview**: total budget, expected income, what is still to cover, the sponsorship target, and each category's share.
+- **Budget**: one table grouped by category, with each line's breakdown shown as a note (*Hide notes* collapses them). Anyone can try different prices and quantities; their changes are discarded on reload. Admins can save changes for everyone (see below).
+- **People & sponsors**: expected income (sponsors, stalls and VIPs, registrations), editable by admins; package perks and the participant list open on demand.
+- **Before you order**: a 9-step checklist. Ticks are saved in the visitor's browser only.
+- **Supplier reference**: 9 websites, solely for reference, collapsed by default and ranked from most to least trustworthy (a judgement from what each site publishes about itself, not a quality review). Details are in `src/data.ts`, checked on the date in `SUPPLIERS_CHECKED_ON`.
+- **Summary**: the current figures as a short report, copyable as plain text.
 
-## Verified Suppliers Catalog
+## Editing the budget (admins)
 
-1. **Toobas.pk** : Ready corporate gift packs, PU leather journals, and pen sets
-2. **CorporateGifting.pk** : Custom acrylic/crystal shields and corporate writing instruments
-3. **Aprints.pk** : Digital certificate printing and zero-MOQ custom logo pens
-4. **Samad Brothers** : Traditional wooden and optic crystal honor awards (since 1965)
-5. **Glorious Gifts** : Office/home decor brand with curated desk combo packages
-6. **Design Your Own (DYO)** : Custom apparel, society hoodies, and merchandise
-7. **Safa Printers** : Hardwood and brass honor shields
-8. **HelloPrint.pk** : Fast digital printing, conference passes, and certificates
-9. **Click2Print** : Framed certificates and display collateral
-10. **Bloom & Beyond** : Fresh floral presentation bouquets for stage ceremonies
+**What admins can change on the page:** every expense line (name, price, quantity, note, warning), every income row (name, price, quantity, note), both sponsorship targets, and adding or removing rows. Counts for VIPs, stalls and sponsors in *Who's involved* follow the income rows. **Needs a code change:** other participant counts, package perks, the checklist and the supplier list (all in `src/data.ts`).
+
+**Open the sign-in box:** the *Admin sign in* link at the bottom of the page, or add `#admin` to the page address.
+
+The official figures live in [`data/budget.json`](data/budget.json) on the `main` branch, not in the code. The page reads that file live from GitHub, so changing it does **not** need a redeploy.
+
+- **From the page:** click *Admin sign in* at the bottom of the page, enter your name and the admin password, edit, then press *Save for everyone*. Each save is a git commit on `main` listing every change and who made it. *History* in the admin bar shows those commits.
+- **Directly on GitHub:** editing `data/budget.json` in the GitHub web editor works too, and shows up in the same history.
+- Visitors may see a save up to ~5 minutes late, because GitHub caches the public file.
+- If two admins edit at once, the second save is refused rather than overwriting the first.
+
+### How the password works, and its limits
+
+`src/admin-key.json` holds a GitHub fine-grained token **encrypted** with the admin password (PBKDF2-SHA256, 600,000 rounds, then AES-256-GCM). Typing the password decrypts the token in the browser. The token is then used for GitHub API calls and is kept in that tab's session storage until sign-out.
+
+The encrypted file is public, so the password is the only protection: anyone can try to guess it offline. Use a long password (12+ characters; four random words is good). If the token leaked, the holder could edit any file in this repo, including the deployed `gh-pages` branch. So give the token a short expiry and revoke it after the event.
+
+**Setup or password change (once):**
+
+1. On GitHub: your profile picture → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*. Repository access: only `parallax-sourcing-guide`. Permissions: *Contents: Read and write*. Set an expiry date after the event.
+2. Run `node scripts/set-admin-password.mjs`, paste the token, and choose the password. Input is hidden and nothing secret is printed.
+3. Commit `src/admin-key.json`, push, and run `npm run deploy`.
+
+Never paste the token or password into a chat, an issue or a commit message.
+
+**Before editing code locally**, run `git pull`: admin saves add commits to `main` that your local copy won't have.
 
 ## Tech Stack
 
-- **React 18** + **TypeScript** + **Vite**
+- **React 19** + **TypeScript** + **Vite**
 - **Tailwind CSS**
 - **Lucide Icons**
 - **JetBrains Mono**, **Plus Jakarta Sans**, **Newsreader**
