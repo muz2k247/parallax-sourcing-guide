@@ -1,7 +1,11 @@
 {
   "sponsorshipGoal": {
     "minimum": 200000,
-    "ideal": 300000
+    "ideal": 250000
+  },
+  "reserve": {
+    "low": 30000,
+    "high": 50000
   },
   "income": [
     {
@@ -15,35 +19,55 @@
       "id": "gold",
       "label": "Gold",
       "group": "sponsor",
-      "price": 60000,
-      "quantity": 1
+      "price": 53000,
+      "quantity": 1,
+      "note": "List price Rs. 60,000; counted as finalised at Rs. 53,000"
     },
     {
       "id": "silver",
       "label": "Silver",
       "group": "sponsor",
-      "price": 45000,
-      "quantity": 4
+      "price": 40000,
+      "quantity": 4,
+      "note": "List price Rs. 45,000; counted at Rs. 40,000 as the bare minimum"
     },
     {
       "id": "vendor",
-      "label": "Vendor stalls",
+      "label": "Vendor stalls at 15,000",
       "group": "stall",
       "price": 15000,
-      "quantity": 7,
-      "note": "Vendors pay 15,000 to 30,000; counted at the lowest",
+      "quantity": 5,
+      "note": "Both days. Vendors pay 15,000 to 30,000",
+      "stallDays": 2
+    },
+    {
+      "id": "vendor-20",
+      "label": "Vendor stalls at 20,000",
+      "group": "stall",
+      "price": 20000,
+      "quantity": 2,
+      "note": "Both days",
       "stallDays": 2
     },
     {
       "id": "vip",
-      "label": "VIPs",
+      "label": "VIPs at 3,000",
       "group": "stall",
       "price": 3000,
-      "quantity": 15
+      "quantity": 10,
+      "note": "Actual price Rs. 5,000; Rs. 3,000 is the worst case"
+    },
+    {
+      "id": "vip-35",
+      "label": "VIPs at 3,500",
+      "group": "stall",
+      "price": 3500,
+      "quantity": 5,
+      "note": "Actual price Rs. 5,000; counted at Rs. 3,500"
     },
     {
       "id": "student-uet-1",
-      "label": "Students: UET, 1 day",
+      "label": "Student stalls: UET, one day only",
       "group": "stall",
       "price": 1500,
       "quantity": 11,
@@ -51,7 +75,7 @@
     },
     {
       "id": "student-uet-2",
-      "label": "Students: UET, 2 days",
+      "label": "Student stalls: UET, both days",
       "group": "stall",
       "price": 2500,
       "quantity": 2,
@@ -59,7 +83,7 @@
     },
     {
       "id": "student-out-1",
-      "label": "Students: outside, 1 day",
+      "label": "Student stalls: outside students, one day only",
       "group": "stall",
       "price": 2000,
       "quantity": 3,
@@ -67,7 +91,7 @@
     },
     {
       "id": "student-out-2",
-      "label": "Students: outside, 2 days",
+      "label": "Student stalls: outside students, both days",
       "group": "stall",
       "price": 3000,
       "quantity": 0,
@@ -90,12 +114,20 @@
       "note": "Per person"
     },
     {
+      "id": "reg-ctf",
+      "label": "CTF",
+      "group": "registration",
+      "price": 400,
+      "quantity": 25,
+      "note": "Per person, solo entry. Fee is 450; counted at 400"
+    },
+    {
       "id": "reg-tech",
-      "label": "CTF + Hackathon",
+      "label": "Hackathon",
       "group": "registration",
       "price": 333,
-      "quantity": 40,
-      "note": "CTF 450; Hackathon 400 solo, 750 duo, 1,000 trio. Counted at the lowest per-person fee"
+      "quantity": 25,
+      "note": "Per person. Fees: 400 solo, 750 duo, 1,000 trio. Counted as the trio fee split three ways"
     }
   ],
   "items": [
@@ -118,18 +150,20 @@
     {
       "id": "std-shield",
       "label": "Shields for Guests & Contributors",
-      "category": "Contributors & Vendors",
+      "category": "Shields & Certificates",
       "unitPrice": 3000,
-      "quantity": 89,
-      "note": "Judges & speakers 3, HTB team 2, bootcamp mentors 5, ambassador 1, sponsors 5, media partners 5, community partners 5, collaborators 2, faculty 20, key contributors 41 (20 leads, 13 core body, 6 BoGs, 2 spare)"
+      "quantity": 95,
+      "note": "- Judges & speakers: 3\n- Hack The Box team: 2\n- Bootcamp mentors: 5\n- Ambassador: 1\n- Sponsors: 5\n- Media partners: 5\n- Community partners: 5\n- Collaborators: 2\n- Faculty: 20\n- Key contributors: 41 (20 leads, 13 core body, 6 BoGs, 2 spare)\n- Society co-leads: 6",
+      "flag": "The price is expected to drop a bit; by how much is not known yet."
     },
     {
       "id": "certificates",
       "label": "Event Certificates",
-      "category": "Contributors & Vendors",
-      "unitPrice": 220,
-      "quantity": 75,
-      "note": "Tech competitions 4 (CTF solo 1, Hackathon team of up to 3), Cypher Hunt 5, Arcane 4, bootcamp coordinators 6, bootcamp winners 6, society co-leads 35 (47 group members less 14 core body / BoGs = 33, plus 2 spare), community partners 10, volunteers 5"
+      "category": "Shields & Certificates",
+      "unitPrice": 60,
+      "quantity": 73,
+      "note": "- Competition winners and runners-up: 8 (CTF 1 + 1, Hackathon teams of up to 3 + 3)\n- Cypher Hunt: 5\n- Arcane: 4\n- Bootcamp coordinators: 6\n- Bootcamp winners: 6\n- Society co-leads: 29 (47 group members less 14 core body / BoGs = 33, plus 2 spare = 35, less 6 who get shields instead)\n- Community partners: 10\n- Volunteers: 5\nStudent stalls get e-certificates (not printed). Sponsors get shields, not certificates.",
+      "flag": "The vendor package promises a certificate, but vendors are not counted here."
     },
     {
       "id": "custom-pens",
@@ -145,7 +179,7 @@
       "category": "Event & Operations",
       "unitPrice": 0,
       "quantity": 1,
-      "note": "IBM Wall (20×30ft) and Chemical Seminar Hall (18×5ft) flexes (ECS will provide these). No separate Transport Hall flex",
+      "note": "IBM Wall (20×30ft) and Chemical Seminar Hall (18×5ft) flexes (ECS, our printing partner, will provide these). No separate Transport Hall flex",
       "intentionalZero": true
     },
     {
@@ -154,7 +188,7 @@
       "category": "Event & Operations",
       "unitPrice": 560,
       "quantity": 21,
-      "note": "Frames only. 21 = 7 vendor, 1 Platinum, 1 Gold, 4 Silver, 8 promotional",
+      "note": "Frames only.\n- Vendor: 7\n- Platinum sponsor: 1\n- Gold sponsor: 1\n- Silver sponsors: 4\n- Promotional: 8",
       "flag": "Includes 1 Platinum sponsor standee. No Platinum sponsor is confirmed yet."
     },
     {
@@ -163,7 +197,8 @@
       "category": "Event & Operations",
       "unitPrice": 200,
       "quantity": 21,
-      "note": "One printed flex per frame. 21 = 7 vendor, 1 Platinum, 1 Gold, 4 Silver, 8 promotional. Budgeted in case ECS does not print them (ECS may or may not). Rs. 200 is from an earlier plan; confirm with the printer"
+      "note": "One printed flex per frame.\n- Vendor: 7\n- Platinum sponsor: 1\n- Gold sponsor: 1\n- Silver sponsors: 4\n- Promotional: 8\nRs. 200 is from an earlier plan; confirm with the printer.",
+      "flag": "ECS may or may not print these. Budgeted in case they do not."
     },
     {
       "id": "stall-essentials",
@@ -171,7 +206,7 @@
       "category": "Event & Operations",
       "unitPrice": 690,
       "quantity": 32,
-      "note": "One stall for one day: table and cloth Rs. 450 + chairs Rs. 240. 32 stall-days = 7 vendors × 2 days, plus student stalls: 11 × 1 day, 2 × 2 days, 3 × 1 day"
+      "note": "One stall for one day: table and cloth Rs. 450 + chairs Rs. 240.\n- Vendors, both days: 14 (7 stalls × 2 days)\n- UET students, one day only: 11\n- UET students, both days: 4 (2 stalls × 2 days)\n- Outside students, one day only: 3"
     },
     {
       "id": "refreshments",
@@ -179,7 +214,8 @@
       "category": "Event & Operations",
       "unitPrice": 250,
       "quantity": 60,
-      "note": "Biryani Rs. 200 + water bottle Rs. 50"
+      "note": "Biryani Rs. 200 + water bottle Rs. 50",
+      "flag": "Just-in-case allowance: we expect a food sponsor."
     },
     {
       "id": "brochures",
@@ -201,9 +237,10 @@
       "id": "event-badges",
       "label": "Event Badges",
       "category": "Event & Operations",
-      "unitPrice": 35000,
-      "quantity": 1,
-      "note": "Total badge budget. Replaces event jackets (60 × Rs. 2,500 = Rs. 150,000). Split into a per-badge price once the count is confirmed"
+      "unitPrice": 150,
+      "quantity": 120,
+      "note": "Replaces event jackets (60 × Rs. 2,500 = Rs. 150,000)",
+      "flag": "About 60 may be enough (leads, co-leads, core body, BoGs and so on). Quantity left unchanged for now."
     },
     {
       "id": "projector-extras",

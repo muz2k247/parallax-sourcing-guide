@@ -1,7 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 
 /** An editable line of text that wraps and grows, so long names are never cut off. */
-export const AutoText: React.FC<Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'rows'>> = ({
+export const AutoText: React.FC<
+  Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'rows'> & { multiline?: boolean }
+> = ({
+  multiline,
   className = '',
   onKeyDown,
   ...props
@@ -28,7 +31,7 @@ export const AutoText: React.FC<Omit<React.TextareaHTMLAttributes<HTMLTextAreaEl
       rows={1}
       className={`input-inline block resize-none overflow-hidden ${className}`}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') e.preventDefault();
+        if (e.key === 'Enter' && !multiline) e.preventDefault();
         onKeyDown?.(e);
       }}
     />

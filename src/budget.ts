@@ -38,14 +38,15 @@ export interface IncomeRow {
 
 export interface BudgetData {
   sponsorshipGoal: { minimum: number; ideal: number };
+  reserve?: { low: number; high: number }; // society money that can cover a shortfall
   income: IncomeRow[];
   items: BudgetItem[];
 }
 
-/** Sponsors, stalls and VIPs count toward the sponsorship target; registrations do not. */
+/** Only sponsors count toward the sponsorship target; stalls, VIPs and registrations do not. */
 export const INCOME_GROUPS: { key: IncomeGroup; title: string; towardTarget: boolean }[] = [
   { key: 'sponsor', title: 'Sponsors', towardTarget: true },
-  { key: 'stall', title: 'Stalls and VIPs', towardTarget: true },
+  { key: 'stall', title: 'Stalls and VIPs', towardTarget: false },
   { key: 'registration', title: 'Registrations', towardTarget: false },
 ];
 
@@ -60,7 +61,7 @@ export const stallDaysNeeded = (rows: IncomeRow[]) => rows.reduce((s, r) => s + 
 
 export const CATEGORIES = [
   'Chief Guest',
-  'Contributors & Vendors',
+  'Shields & Certificates',
   'VIP Gifts',
   'Event & Operations',
   'Prizes & Awards',
@@ -69,7 +70,7 @@ export const CATEGORIES = [
 
 export const CATEGORY_COLORS: Record<string, string> = {
   'Chief Guest': 'var(--bar-kips)',
-  'Contributors & Vendors': 'var(--bar-peer)',
+  'Shields & Certificates': 'var(--bar-peer)',
   'VIP Gifts': 'var(--accent-gold)',
   'Event & Operations': 'var(--bar-big)',
   'Prizes & Awards': 'var(--good)',
@@ -115,6 +116,7 @@ function parseBudget(value: unknown): BudgetData {
     !!b &&
     amount(b.sponsorshipGoal?.minimum) &&
     amount(b.sponsorshipGoal?.ideal) &&
+    (b.reserve === undefined || (amount(b.reserve.low) && amount(b.reserve.high))) &&
     Array.isArray(b.items) &&
     b.items.every(
       (i) =>
@@ -264,8 +266,38 @@ export function describeChanges(before: BudgetData, after: BudgetData): string[]
   }
   const g0 = before.sponsorshipGoal, g1 = after.sponsorshipGoal;
   if (g0.minimum !== g1.minimum) lines.push(`Sponsorship minimum: Rs. ${n(g0.minimum)} → Rs. ${n(g1.minimum)}`);
-  if (g0.ideal !== g1.ideal) lines.push(`Sponsorship ideal: Rs. ${n(g0.ideal)} → Rs. ${n(g1.ideal)}`);
+  if (g0.ideal !== g1.ideal) lines.push(`Sponsorship target: Rs. ${n(g0.ideal)} → Rs. ${n(g1.ideal)}`);
+  const r0 = before.reserve, r1 = after.reserve;
+  if ((r0?.low ?? 0) !== (r1?.low ?? 0)) lines.push(`Reserve, lower figure: Rs. ${n(r0?.low ?? 0)} → Rs. ${n(r1?.low ?? 0)}`);
+  if ((r0?.high ?? 0) !== (r1?.high ?? 0)) lines.push(`Reserve, higher figure: Rs. ${n(r0?.high ?? 0)} → Rs. ${n(r1?.high ?? 0)}`);
   return lines;
+}
+
+/** The money warnings shown under "Needs attention", worked out from the current figures. */
+export function moneyPoints(b: BudgetData): string[] {
+  const points: string[] = [];
+  const gap = sumItems(b.items) - sumIncome(b.income);
+  if (gap > 0) {
+    points.push(`Expenses are ${pkr(gap)} more than expected income.`);
+    if (b.reserve) {
+      const { low, high } = b.reserve;
+      if (gap <= low) points.push(`The reserve (${pkr(low)} to ${pkr(high)}) covers this.`);
+      else if (gap <= high) points.push(`The reserve covers this only if it is at least ${pkr(gap)}.`);
+      else points.push(`Even a reserve of ${pkr(high)} leaves ${pkr(gap - high)} uncovered; one of ${pkr(low)} leaves ${pkr(gap - low)}.`);
+    }
+  }
+  const { minimum, ideal } = b.sponsorshipGoal;
+  const sponsors = towardTarget(b.income);
+  if (sponsors < minimum) {
+    points.push(`Sponsors are at ${pkr(sponsors)}, ${pkr(minimum - sponsors)} below the bottom line.`);
+  } else if (sponsors < ideal) {
+    points.push(`Sponsors are at ${pkr(sponsors)}: ${pkr(sponsors - minimum)} above the bottom line, ${pkr(ideal - sponsors)} short of the target.`);
+  }
+  const prices = b.income.filter((r) => r.group === 'sponsor' && r.quantity > 0).map((r) => r.price);
+  if (sponsors >= minimum && prices.length && Math.min(...prices) > sponsors - minimum) {
+    points.push('Losing any one sponsor would put us below the bottom line.');
+  }
+  return points;
 }
 
 export function buildCommitMessage(changes: string[], editor: string): string {

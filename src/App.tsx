@@ -23,8 +23,9 @@ import {
 
 const NAV = [
   { id: 'overview', label: 'Overview' },
-  { id: 'budget', label: 'Budget' },
-  { id: 'people', label: 'People & sponsors', short: 'People' },
+  { id: 'budget', label: 'Expenses' },
+  { id: 'people', label: 'Income' },
+  { id: 'involved', label: 'People' },
   { id: 'checklist', label: 'Checklist' },
   { id: 'suppliers', label: 'Suppliers' },
 ];
@@ -182,7 +183,7 @@ export default function App() {
           <a href="#overview" className="serif text-lg font-semibold whitespace-nowrap" style={{ color: 'var(--ink)' }}>
             Parallax 2026
           </a>
-          <nav className="order-last lg:order-none w-full lg:w-auto flex flex-wrap items-center justify-between lg:justify-start lg:gap-1 text-[13px] lg:text-sm">
+          <nav className="order-last lg:order-none w-full lg:w-auto grid grid-cols-3 text-center sm:flex sm:items-center sm:justify-between lg:justify-start lg:gap-1 text-[13px] lg:text-sm">
             {NAV.map((n) => (
               <a
                 key={n.id}
@@ -194,14 +195,7 @@ export default function App() {
                   fontWeight: activeSection === n.id ? 600 : 500,
                 }}
               >
-                {n.short ? (
-                  <>
-                    <span className="sm:hidden">{n.short}</span>
-                    <span className="hidden sm:inline">{n.label}</span>
-                  </>
-                ) : (
-                  n.label
-                )}
+                {n.label}
               </a>
             ))}
           </nav>
@@ -230,6 +224,7 @@ export default function App() {
           loadState={loadState}
           isAdmin={!!admin}
           onGoalChange={(goal) => setDraft({ ...draft, sponsorshipGoal: goal })}
+          onReserveChange={(reserve) => setDraft({ ...draft, reserve })}
         />
 
         <BudgetCalculator

@@ -68,8 +68,9 @@ export const ParticipantsPanel: React.FC<Props> = ({ data, isAdmin, onChange }) 
       : p.count;
 
   return (
+    <>
     <section id="people" className="section">
-      <h2 className="section-title">People &amp; sponsors</h2>
+      <h2 className="section-title">Income</h2>
       <p className="section-lead">
         {isAdmin
           ? 'Expected income in PKR. Every row here can be edited, added or removed.'
@@ -171,7 +172,12 @@ export const ParticipantsPanel: React.FC<Props> = ({ data, isAdmin, onChange }) 
         </dl>
       </Disclosure>
 
-      <Disclosure title="Who's involved">
+    </section>
+
+    <section id="involved" className="section">
+      <h2 className="section-title">Who's involved</h2>
+      <p className="section-lead">Head counts to plan for: guests, sponsors, stalls, partners, winners and our team.</p>
+      <div className="panel mt-6 p-5 text-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
           {GROUPS.map((g) => (
             <div key={g.key}>
@@ -187,7 +193,8 @@ export const ParticipantsPanel: React.FC<Props> = ({ data, isAdmin, onChange }) 
             </div>
           ))}
         </div>
-      </Disclosure>
+      </div>
     </section>
+    </>
   );
 };

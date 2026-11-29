@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
-import { BudgetData, INCOME_GROUPS, isUnpriced, itemTotal, orderedCategories, pkr, sumIncome, sumItems, towardTarget } from '../budget';
+import { BudgetData, INCOME_GROUPS, isUnpriced, itemTotal, moneyPoints, orderedCategories, pkr, sumIncome, sumItems, towardTarget } from '../budget';
 import { Modal } from './Admin';
+import { NoteText } from './NoteText';
 
 interface Props {
   isOpen: boolean;
@@ -21,6 +22,8 @@ export const VerifiedSummaryModal: React.FC<Props> = ({ isOpen, onClose, data, h
   const gapLabel = total > income ? 'Still to cover' : 'Surplus';
   const gapValue = pkr(Math.abs(total - income));
   const n = (x: number) => x.toLocaleString('en-PK');
+  const attention = [...moneyPoints(data), ...data.items.filter((i) => i.flag).map((i) => `${i.label}: ${i.flag}`)];
+  const indented = (note: string) => note.split('\n').map((l) => `      ${l}`).join('\n');
 
   const asText = () => {
     const out: string[] = [];
@@ -28,15 +31,18 @@ export const VerifiedSummaryModal: React.FC<Props> = ({ isOpen, onClose, data, h
     out.push(`Prepared ${new Date().toLocaleDateString('en-GB', { dateStyle: 'long' })}`);
     if (hasUnsavedEdits) out.push('(Includes unsaved changes; not the official figures.)');
     out.push('');
-    out.push(`Total budget: ${pkr(total)}`);
+    out.push(`Total expenses: ${pkr(total)}`);
     out.push(`Expected income: ${pkr(income)}`);
-    out.push(`${gapLabel}: ${gapValue} (before our contingency reserve)`);
-    out.push(`Sponsorship target: ${pkr(minimum)} minimum, ${pkr(ideal)} ideal; planned toward it: ${pkr(towardTarget(data.income))}`);
+    out.push(`${gapLabel}: ${gapValue} (reserve not counted)`);
+    if (data.reserve) out.push(`Reserve: ${pkr(data.reserve.low)} to ${pkr(data.reserve.high)}`);
+    out.push(`Sponsorship target: ${pkr(ideal)} (bottom line ${pkr(minimum)}); sponsors planned: ${pkr(towardTarget(data.income))}`);
+    if (attention.length) out.push('', 'NEEDS ATTENTION', ...attention.map((a) => `  - ${a}`));
     for (const g of INCOME_GROUPS) {
       out.push('');
       out.push(`INCOME, ${g.title.toUpperCase()}: ${pkr(sumIncome(data.income, [g.key]))}`);
       for (const r of data.income.filter((x) => x.group === g.key && x.quantity > 0)) {
         out.push(`  - ${r.label}: ${n(r.quantity)} × Rs. ${n(r.price)} (Rs. ${n(r.quantity * r.price)})`);
+        if (r.note) out.push(indented(r.note));
       }
     }
     if (unpriced.length) out.push(`Not priced yet: ${unpriced.map((i) => i.label).join(', ')}`);
@@ -46,7 +52,7 @@ export const VerifiedSummaryModal: React.FC<Props> = ({ isOpen, onClose, data, h
       out.push(`${c.toUpperCase()}: ${pkr(items.reduce((s, i) => s + itemTotal(i), 0))}`);
       for (const i of items) {
         out.push(`  - ${i.label}: ${n(i.quantity)} × Rs. ${n(i.unitPrice)} = Rs. ${n(itemTotal(i))}`);
-        if (i.note) out.push(`      ${i.note}`);
+        if (i.note) out.push(indented(i.note));
       }
     }
     return out.join('\n');
@@ -82,21 +88,21 @@ export const VerifiedSummaryModal: React.FC<Props> = ({ isOpen, onClose, data, h
 
       <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div>
-          <dt className="label">Total budget</dt>
+          <dt className="label">Total expenses</dt>
           <dd className="font-mono text-xl font-bold mt-1">{pkr(total)}</dd>
         </div>
         <div>
           <dt className="label">Expected income</dt>
           <dd className="font-mono text-xl font-bold mt-1">{pkr(income)}</dd>
           <dd className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
-            sponsorship target {pkr(minimum)} to {pkr(ideal)}
+            sponsors {pkr(towardTarget(data.income))} of a {pkr(ideal)} target
           </dd>
         </div>
         <div>
           <dt className="label">{gapLabel}</dt>
           <dd className="font-mono text-xl font-bold mt-1">{gapValue}</dd>
           <dd className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
-            before our contingency reserve
+            reserve not counted
           </dd>
         </div>
       </dl>
@@ -107,13 +113,41 @@ export const VerifiedSummaryModal: React.FC<Props> = ({ isOpen, onClose, data, h
         </p>
       )}
 
+      {attention.length > 0 && (
+        <div className="mb-5 text-sm">
+          <div className="label mb-1.5">Needs attention</div>
+          <ul className="list-disc pl-5 space-y-1">
+            {attention.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <table className="table">
         <tbody>
           {INCOME_GROUPS.map((g) => (
-            <tr key={g.key}>
-              <td>Income: {g.title}</td>
-              <td className="num">{pkr(sumIncome(data.income, [g.key]))}</td>
-            </tr>
+            <React.Fragment key={g.key}>
+              <tr>
+                <td className="font-semibold">Income: {g.title}</td>
+                <td className="num font-semibold">{pkr(sumIncome(data.income, [g.key]))}</td>
+              </tr>
+              {data.income
+                .filter((r) => r.group === g.key && r.quantity > 0)
+                .map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      {r.label}
+                      <span className="text-sm" style={{ color: 'var(--ink-soft)' }}>
+                        {' '}
+                        · {n(r.quantity)} × Rs. {n(r.price)}
+                      </span>
+                      {r.note && <NoteText text={r.note} className="text-sm" />}
+                    </td>
+                    <td className="num">{pkr(r.quantity * r.price)}</td>
+                  </tr>
+                ))}
+            </React.Fragment>
           ))}
           {cats.map((c) => {
             const items = data.items.filter((i) => i.category === c);
@@ -135,11 +169,7 @@ export const VerifiedSummaryModal: React.FC<Props> = ({ isOpen, onClose, data, h
                         {' '}
                         · {n(i.quantity)} × Rs. {n(i.unitPrice)}
                       </span>
-                      {i.note && (
-                        <div className="text-sm" style={{ color: 'var(--ink-soft)' }}>
-                          {i.note}
-                        </div>
-                      )}
+                      {i.note && <NoteText text={i.note} className="text-sm" />}
                     </td>
                     <td className="num">{pkr(itemTotal(i))}</td>
                   </tr>

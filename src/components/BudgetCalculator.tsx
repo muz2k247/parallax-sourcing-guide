@@ -14,6 +14,7 @@ import {
   sumItems,
 } from '../budget';
 import { AutoText } from './AutoText';
+import { breakdownTotal, NoteText } from './NoteText';
 
 interface Props {
   data: BudgetData;
@@ -86,7 +87,7 @@ export const BudgetCalculator: React.FC<Props> = ({ data, official, isAdmin, isD
     <section id="budget" className="section">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="section-title">Budget</h2>
+          <h2 className="section-title">Expenses</h2>
           <p className="section-lead">
             {isAdmin ? (
               <>
@@ -160,6 +161,11 @@ export const BudgetCalculator: React.FC<Props> = ({ data, official, isAdmin, isD
                             </button>
                           </div>
                         )}
+                        {breakdownTotal(item.note) !== null && breakdownTotal(item.note) !== item.quantity && (
+                          <div className="text-xs mt-0.5" style={{ color: 'var(--accent-gold)' }}>
+                            The breakdown adds to {breakdownTotal(item.note)}, but the quantity is {item.quantity}.
+                          </div>
+                        )}
                         {item.flag && (
                           <div className="text-xs mt-0.5 flex gap-1.5" style={{ color: 'var(--accent-gold)' }}>
                             <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
@@ -179,19 +185,16 @@ export const BudgetCalculator: React.FC<Props> = ({ data, official, isAdmin, isD
                         {showNotes &&
                           (isAdmin ? (
                             <AutoText
+                              multiline
                               className="text-sm"
                               style={{ color: 'var(--ink-secondary)' }}
                               value={item.note ?? ''}
-                              placeholder="Add a note"
+                              placeholder="Add a note. Lines like '- Faculty: 20' become a list"
                               onChange={(e) => updateItem(item.id, { note: e.target.value || undefined })}
                               aria-label="Item note"
                             />
                           ) : (
-                            item.note && (
-                              <div className="text-sm mt-1" style={soft}>
-                                {item.note}
-                              </div>
-                            )
+                            item.note && <NoteText text={item.note} className="text-sm mt-1" />
                           ))}
                       </div>
 

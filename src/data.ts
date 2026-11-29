@@ -25,11 +25,11 @@ export interface ParticipantGroup {
 // ────────────────────────────────────────────────────────────
 export const PARTICIPANT_GROUPS: ParticipantGroup[] = [
   { group: 'Chief Guest', count: '1', category: 'Guests' },
-  { group: 'VIPs', count: '', incomeIds: ['vip'], category: 'Guests' },
+  { group: 'VIPs', count: '', incomeIds: ['vip', 'vip-35'], category: 'Guests' },
   { group: 'Judges & Guest Speakers (dual role)', count: '3', category: 'Guests' },
   { group: 'Bootcamp Mentors', count: '5', category: 'Guests' },
   { group: 'Student Stalls', count: '', incomeIds: ['student-uet-1', 'student-uet-2', 'student-out-1', 'student-out-2'], category: 'Stalls' },
-  { group: 'Vendors', count: '', incomeIds: ['vendor'], category: 'Stalls' },
+  { group: 'Vendors', count: '', incomeIds: ['vendor', 'vendor-20'], category: 'Stalls' },
   { group: 'Platinum Sponsors', count: '', incomeIds: ['platinum'], category: 'Sponsors' },
   { group: 'Gold Sponsors', count: '', incomeIds: ['gold'], category: 'Sponsors' },
   { group: 'Silver Sponsors', count: '', incomeIds: ['silver'], category: 'Sponsors' },
@@ -47,7 +47,7 @@ export const PARTICIPANT_GROUPS: ParticipantGroup[] = [
   { group: 'Bootcamp Management Members', count: '6', category: 'Management' },
   { group: 'Faculty Members (patrons, advisors, facilitators)', count: '20', category: 'Management' },
   { group: 'Key Contributors (20 leads, 13 core body, 6 BoGs, 2 spare)', count: '41', category: 'Management' },
-  { group: 'Society Co-Leads', count: '35', category: 'Management' },
+  { group: 'Society Co-Leads (6 get shields, 29 get certificates)', count: '35', category: 'Management' },
   { group: 'Volunteers', count: '5', category: 'Management' },
 ];
 
@@ -58,10 +58,10 @@ export const PARTICIPANT_GROUPS: ParticipantGroup[] = [
 export const SPONSOR_PERKS: { name: string; perks: string[] }[] = [
   { name: 'Platinum', perks: ['Title sponsor branding on all material', 'Premium standee', 'Stage presence slot', 'Full social media campaign', 'Dedicated seating section', 'Premium shield', 'Brochure back cover'] },
   { name: 'Gold', perks: ['Premium logo placement', 'Dedicated standee', 'Stage mention', 'Social media campaign', 'VIP seating', 'Shield of appreciation'] },
-  { name: 'Silver', perks: ['Logo on main flex', 'Standee at venue', 'Social media campaign', 'Certificate', 'VIP seating'] },
+  { name: 'Silver', perks: ['Logo on main flex', 'Standee at venue', 'Social media campaign', 'Shield of appreciation', 'VIP seating'] },
   { name: 'Vendor', perks: ['Vendor stall', 'Logo on standee', 'Social media promotion', 'Certificate'] },
   { name: 'VIP', perks: ['VIP access pass', 'Name in event program', 'Social media mention'] },
-  { name: 'Student Stall', perks: ['Student stall space', 'Certificate of participation'] }
+  { name: 'Student Stall', perks: ['Student stall space', 'E-certificate of participation'] }
 ];
 
 export const SUPPLIERS_CHECKED_ON = '28 November 2026';
@@ -190,17 +190,17 @@ export const ORDERING_CHECKLIST: { id: string; title: string; text: string; high
   {
     id: 'check-quotes',
     title: 'Get final quotes for the big items',
-    text: 'Call or WhatsApp suppliers for the largest costs (shields, badges and pens) to confirm price and delivery time before paying.'
+    text: 'Call or WhatsApp suppliers for the largest costs (shields, VIP gift bundles, and stall tables and chairs) to confirm price and delivery time before paying.'
   },
   {
     id: 'check-badges',
-    title: 'Confirm badge count and design',
-    text: 'Badges replace event jackets. Decide how many are needed and approve the design before ordering.'
+    title: 'Confirm badge price and design',
+    text: 'Badges replace event jackets. 120 are budgeted at Rs. 150 each, though about 60 may be enough: confirm the price and approve the design before ordering.'
   },
   {
     id: 'check-sizes',
     title: 'Confirm flex and standee sizes',
-    text: 'Check final artwork sizes with the designer: IBM Wall 20×30ft and Chemical Seminar Hall 18×5ft (ECS to provide), plus 21 standees (7 vendor, 1 Platinum, 1 Gold, 4 Silver, 8 promotional). Confirm whether ECS prints the standee flexes.'
+    text: 'Check final artwork sizes with the designer: IBM Wall 20×30ft and Chemical Seminar Hall 18×5ft (our printing partner, ECS, to provide), plus 21 standees (7 vendor, 1 Platinum, 1 Gold, 4 Silver, 8 promotional). Confirm whether ECS prints the standee flexes.'
   },
   {
     id: 'check-proof',
@@ -210,7 +210,7 @@ export const ORDERING_CHECKLIST: { id: string; title: string; text: string; high
   {
     id: 'check-moq',
     title: 'Check minimum order sizes',
-    text: 'We need 15 pens. Some suppliers only sell larger batches: plan on 50 to 100 for premium pens at CorporateGifting.pk.'
+    text: 'We need 15 pens for the VIP gift bundles. Some suppliers only sell larger batches: plan on 50 to 100 for premium pens at CorporateGifting.pk.'
   },
   {
     id: 'check-payment',

@@ -4,6 +4,7 @@ import {
   CATEGORY_COLORS,
   isUnpriced,
   itemTotal,
+  moneyPoints,
   orderedCategories,
   pkr,
   sumIncome,
@@ -17,9 +18,10 @@ interface Props {
   loadState: LoadState;
   isAdmin: boolean;
   onGoalChange: (goal: BudgetData['sponsorshipGoal']) => void;
+  onReserveChange: (reserve: NonNullable<BudgetData['reserve']>) => void;
 }
 
-export const Overview: React.FC<Props> = ({ data, loadState, isAdmin, onGoalChange }) => {
+export const Overview: React.FC<Props> = ({ data, loadState, isAdmin, onGoalChange, onReserveChange }) => {
   const total = sumItems(data.items);
   const income = sumIncome(data.income);
   const registrations = sumIncome(data.income, ['registration']);
@@ -31,6 +33,9 @@ export const Overview: React.FC<Props> = ({ data, loadState, isAdmin, onGoalChan
     amount: data.items.filter((i) => i.category === name).reduce((s, i) => s + itemTotal(i), 0),
   }));
   const soft = { color: 'var(--ink-soft)' };
+  const reserve = data.reserve ?? { low: 0, high: 0 };
+  const money = moneyPoints(data);
+  const open = data.items.filter((i) => i.flag);
   const amount = 'font-mono text-2xl font-bold mt-1';
 
   const goalInput = (label: string, value: number, key: 'minimum' | 'ideal') => (
@@ -43,6 +48,20 @@ export const Overview: React.FC<Props> = ({ data, loadState, isAdmin, onGoalChan
         value={value || ''}
         placeholder="0"
         onChange={(e) => onGoalChange({ ...data.sponsorshipGoal, [key]: Math.max(0, Number(e.target.value) || 0) })}
+      />
+    </label>
+  );
+
+  const reserveInput = (label: string, key: 'low' | 'high') => (
+    <label className="text-sm w-40">
+      <span style={soft}>{label}</span>
+      <input
+        type="number"
+        min={0}
+        className="input input-num mt-1"
+        value={reserve[key] || ''}
+        placeholder="0"
+        onChange={(e) => onReserveChange({ ...reserve, [key]: Math.max(0, Number(e.target.value) || 0) })}
       />
     </label>
   );
@@ -64,7 +83,7 @@ export const Overview: React.FC<Props> = ({ data, loadState, isAdmin, onGoalChan
 
       <div className="panel mt-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--rule)]">
         <div className="p-6">
-          <div className="label">Total budget</div>
+          <div className="label">Total expenses</div>
           <div className={amount}>{pkr(total)}</div>
           <div className="text-sm" style={soft}>
             {data.items.length} items
@@ -85,25 +104,57 @@ export const Overview: React.FC<Props> = ({ data, loadState, isAdmin, onGoalChan
             {pkr(Math.abs(gap))}
           </div>
           <div className="text-sm" style={soft}>
-            before our contingency reserve
+            {gap > 0 && data.reserve ? `before our reserve of ${pkr(reserve.low)} to ${pkr(reserve.high)}` : 'reserve not counted'}
           </div>
         </div>
       </div>
 
       <p className="text-sm mt-3" style={soft}>
-        Sponsorship target: {pkr(minimum)} minimum, {pkr(ideal)} ideal. Sponsors, stalls and VIPs are planned at{' '}
-        {pkr(towardTarget(data.income))}.
+        Sponsorship target: {pkr(ideal)}, with {pkr(minimum)} as the bottom line. Sponsors are planned at{' '}
+        {pkr(towardTarget(data.income))} (stalls and VIPs do not count toward it).
       </p>
       {isAdmin && (
         <div className="flex flex-wrap gap-3 mt-3">
-          {goalInput('Target minimum', minimum, 'minimum')}
-          {goalInput('Target ideal', ideal, 'ideal')}
+          {goalInput('Bottom line', minimum, 'minimum')}
+          {goalInput('Target', ideal, 'ideal')}
+          {reserveInput('Reserve, from', 'low')}
+          {reserveInput('Reserve, up to', 'high')}
         </div>
       )}
       {unpriced > 0 && (
         <p className="text-sm mt-1" style={{ color: 'var(--accent-gold)' }}>
           Not final: {unpriced} item{unpriced > 1 ? 's still have' : ' still has'} no price.
         </p>
+      )}
+
+      {(money.length > 0 || open.length > 0) && (
+        <div className="panel mt-8 p-5 sm:p-6" style={{ borderColor: 'var(--accent-gold)' }}>
+          <h2 className="font-semibold" style={{ color: 'var(--accent-gold)' }}>
+            Needs attention
+          </h2>
+          {money.length > 0 && (
+            <>
+              <div className="label mt-4 mb-1.5">Money</div>
+              <ul className="list-disc pl-5 space-y-1 text-sm">
+                {money.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {open.length > 0 && (
+            <>
+              <div className="label mt-4 mb-1.5">Open items</div>
+              <ul className="list-disc pl-5 space-y-1 text-sm">
+                {open.map((i) => (
+                  <li key={i.id}>
+                    <strong>{i.label}:</strong> <span style={{ color: 'var(--ink-secondary)' }}>{i.flag}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       )}
 
       {total > 0 && (
