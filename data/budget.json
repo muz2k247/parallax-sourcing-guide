@@ -170,7 +170,7 @@
       "label": "VIP Gift Bundles",
       "category": "VIP Gifts",
       "unitPrice": 2000,
-      "quantity": 15,
+      "quantity": 5,
       "note": "One bundle per VIP (15): custom pen, a book or similar item, and a gift box with custom packaging. Rs. 2,000 covers the whole bundle"
     },
     {
@@ -186,8 +186,8 @@
       "id": "standee-frames",
       "label": "Standee Frames",
       "category": "Event & Operations",
-      "unitPrice": 560,
-      "quantity": 21,
+      "unitPrice": 220,
+      "quantity": 15,
       "note": "Frames only.\n- Vendor: 7\n- Platinum sponsor: 1\n- Gold sponsor: 1\n- Silver sponsors: 4\n- Promotional: 8",
       "flag": "Includes 1 Platinum sponsor standee. No Platinum sponsor is confirmed yet."
     },
@@ -195,7 +195,7 @@
       "id": "standee-flex-printing",
       "label": "Standee Flex Printing",
       "category": "Event & Operations",
-      "unitPrice": 200,
+      "unitPrice": 536,
       "quantity": 21,
       "note": "One printed flex per frame.\n- Vendor: 7\n- Platinum sponsor: 1\n- Gold sponsor: 1\n- Silver sponsors: 4\n- Promotional: 8\nRs. 200 is from an earlier plan; confirm with the printer.",
       "flag": "ECS may or may not print these. Budgeted in case they do not."
@@ -204,8 +204,8 @@
       "id": "stall-essentials",
       "label": "Stall Essentials (per stall-day)",
       "category": "Event & Operations",
-      "unitPrice": 690,
-      "quantity": 32,
+      "unitPrice": 1000,
+      "quantity": 15,
       "note": "One stall for one day: table and cloth Rs. 450 + chairs Rs. 240.\n- Vendors, both days: 14 (7 stalls × 2 days)\n- UET students, one day only: 11\n- UET students, both days: 4 (2 stalls × 2 days)\n- Outside students, one day only: 3"
     },
     {
@@ -222,7 +222,7 @@
       "label": "Brochures",
       "category": "Event & Operations",
       "unitPrice": 30,
-      "quantity": 20,
+      "quantity": 30,
       "note": "Per brochure"
     },
     {
@@ -237,8 +237,8 @@
       "id": "event-badges",
       "label": "Event Badges",
       "category": "Event & Operations",
-      "unitPrice": 150,
-      "quantity": 120,
+      "unitPrice": 250,
+      "quantity": 19,
       "note": "Replaces event jackets (60 × Rs. 2,500 = Rs. 150,000)",
       "flag": "About 60 may be enough (leads, co-leads, core body, BoGs and so on). Quantity left unchanged for now."
     },
@@ -302,8 +302,8 @@
       "id": "ambassador-prize",
       "label": "Best Ambassador Cash Prize",
       "category": "Prizes & Awards",
-      "unitPrice": 10000,
-      "quantity": 1,
+      "unitPrice": 0,
+      "quantity": 0,
       "note": "For the Best / Lead Ambassador (their shield is counted under shields)"
     }
   ]
