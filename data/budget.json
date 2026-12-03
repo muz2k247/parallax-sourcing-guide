@@ -143,7 +143,7 @@
       "id": "chief-flowers",
       "label": "Fresh Flower Bouquet",
       "category": "Chief Guest",
-      "unitPrice": 2000,
+      "unitPrice": 1500,
       "quantity": 1,
       "note": "For the Chief Guest's stage welcome. Estimated at Rs. 1,500 to 2,000; planned at Rs. 2,000"
     },
@@ -152,8 +152,8 @@
       "label": "Shields for Guests & Contributors",
       "category": "Shields & Certificates",
       "unitPrice": 3000,
-      "quantity": 95,
-      "note": "- Judges & speakers: 3\n- Hack The Box team: 2\n- Bootcamp mentors: 5\n- Ambassador: 1\n- Sponsors: 5\n- Media partners: 5\n- Community partners: 5\n- Collaborators: 2\n- Faculty: 20\n- Key contributors: 41 (20 leads, 13 core body, 6 BoGs, 2 spare)\n- Society co-leads: 6",
+      "quantity": 68,
+      "note": "- Judges & speakers: 4 for Arcane + 2 for Hackathon + 3 guest speaker\n- Hack The Box team: 2\n- Bootcamp mentors: 5\n- Ambassador: 1\n- Sponsors: 5\n- Media partners: 0\n- Community partners: 5\n- Collaborators: 3\n- Faculty: 20\n- Key contributors:  19 (13 core body, 6 BoGs)\n-Best performer: 2",
       "flag": "The price is expected to drop a bit; by how much is not known yet."
     },
     {
@@ -161,8 +161,8 @@
       "label": "Event Certificates",
       "category": "Shields & Certificates",
       "unitPrice": 60,
-      "quantity": 73,
-      "note": "- Competition winners and runners-up: 8 (CTF 1 + 1, Hackathon teams of up to 3 + 3)\n- Cypher Hunt: 5\n- Arcane: 4\n- Bootcamp coordinators: 6\n- Bootcamp winners: 6\n- Society co-leads: 29 (47 group members less 14 core body / BoGs = 33, plus 2 spare = 35, less 6 who get shields instead)\n- Community partners: 10\n- Volunteers: 5\nStudent stalls get e-certificates (not printed). Sponsors get shields, not certificates.",
+      "quantity": 84,
+      "note": "- Competition winners and runners-up: 8 (CTF 1 + 1, Hackathon teams of up to 3 + 3)\n- Cypher Hunt: 5\n- Arcane: 4\n- Bootcamp coordinators: 6\n- Bootcamp winners: 6\n- Community partners: 30\n- Media partners 5\n- Leads 20\nStudent stalls get e-certificates (not printed). Sponsors get shields, not certificates.",
       "flag": "The vendor package promises a certificate, but vendors are not counted here."
     },
     {
