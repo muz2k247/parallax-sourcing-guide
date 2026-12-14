@@ -152,8 +152,8 @@
       "label": "Shields for Guests & Contributors",
       "category": "Shields & Certificates",
       "unitPrice": 3000,
-      "quantity": 68,
-      "note": "- Judges & speakers: 4 for Arcane + 2 for Hackathon + 3 guest speaker\n- Hack The Box team: 2\n- Bootcamp mentors: 5\n- Ambassador: 1\n- Sponsors: 5\n- Media partners: 0\n- Community partners: 5\n- Collaborators: 3\n- Faculty: 20\n- Key contributors:  19 (13 core body, 6 BoGs)\n-Best performer: 2",
+      "quantity": 56,
+      "note": "- Judges & speakers: 4 - 4 = 0 for Arcane + 2 for Hackathon + 3 guest speaker\n- Hack The Box team: 2\n- Bootcamp mentors: 5\n- Ambassador: 6 (including the ieee)\n- Sponsors: 5\n- Media partners: 1\n- Community partners: 5 - 2 = 3\n- Collaborators: 3\n- Faculty: \n- Key contributors:  19 - 6 = 13 (13 core body)\n-Best performer: 2 ",
       "flag": "The price is expected to drop a bit; by how much is not known yet."
     },
     {
